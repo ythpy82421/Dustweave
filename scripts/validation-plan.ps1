@@ -156,6 +156,7 @@ function Get-DustweaveValidationPlan([string]$Root,[string]$InputsJson,[string]$
     $recovery+='|^src/Desktop/(ApostleToolPanel\.xaml|DailyBargainWindow|GoldenPresetWindow|PandoraWindow\.xaml|ToolWindowDesign)\.cs$|^src/Desktop/PandoraWindow\.xaml$'
     $recovery+='|^src/(Equipment|FiendHunter|InfiniteGacha|SecretVision)/desktop/MainWindow\.xaml(?:\.cs)?$|^src/(Fishing|SecretVision)/localization/(en-US|zh-CN)\.json$|^src/Territory/desktop/TerritoryWindow\.Smoke\.cs$'
     $recovery+='|^tests/Dustweave.Tests/Cases/(BusinessJournal|GamePreference|MainThreadReadiness)Cases\.cs$'
+    $recovery+='|^test\.ps1$'
     # 1.7.5: oriented weekly gate avoidance, explicit eight-sandbox capacity,
     # and removal of territory native route selection. Recompile both payloads.
     $recovery+='|^src/Connection/(FieldAvoidancePlanner|FieldRoutePilot|WeeklyNpcNative)\.cs$|^tests/Dustweave.Tests/Cases/(FieldAvoidance|Parallel|SchedulingUpdates|TerritoryNavigation)Cases\.cs$'
