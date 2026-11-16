@@ -52,13 +52,15 @@ using System;
 public static class DummyCanvasMarker {}
 namespace UnityEngine {
  public static class Canvas {
-  static Action callbacks;public static bool RejectSubscription;
+  // Match compiler-generated event accessors: concurrent readiness timers must
+  // not overwrite each other's subscriptions in this synthetic Canvas.
+  static readonly object sync=new object();static Action callbacks;public static bool RejectSubscription;
   public static event Action willRenderCanvases {
-   add { if(RejectSubscription)throw new InvalidOperationException("fixture permanent UI subscription failure");callbacks+=value; }
-   remove { callbacks-=value; }
+   add { lock(sync){if(RejectSubscription)throw new InvalidOperationException("fixture permanent UI subscription failure");callbacks+=value;} }
+   remove { lock(sync)callbacks-=value; }
   }
-  public static int Count {get{return callbacks==null?0:callbacks.GetInvocationList().Length;}}
-  public static void Render(){if(callbacks!=null)callbacks();}
+  public static int Count {get{lock(sync)return callbacks==null?0:callbacks.GetInvocationList().Length;}}
+  public static void Render(){Action current;lock(sync)current=callbacks;if(current!=null)current();}
  }
 }
 """;

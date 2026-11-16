@@ -116,7 +116,7 @@ public partial class TerritoryWindow {
   var restored=new TerritoryWindow(root);Check(restored.TreeStageBox.SelectedValue is int restoredStage&&restoredStage==2,"重新打开保留砍树下限");Check(restored.PlantingModeBox.SelectedIndex==1&&restored.FixedSeedBox.SelectedValue is int restoredSeed&&restoredSeed==4,"重新打开保留固定作物");
   Check(restored.FindName("NavMeshBox")==null,"旧版原生寻路偏好不恢复已移除入口");
   await restored.controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.Close();await restored.shutdownTask;
-  Check(!File.ReadAllText(Path.Combine(root,"control.json")).Contains("UseNavMesh"),"旧版设置不再发布原生寻路指令");
+  Check(!TestTransport.Text(Path.Combine(root,"control.json")).Contains("UseNavMesh"),"旧版设置不再发布原生寻路指令");
   File.WriteAllText(Path.Combine(output,"results.json"),JsonSerializer.Serialize(new{status="pass",assertions=checks,isolatedRoot=root}));
  }
 }

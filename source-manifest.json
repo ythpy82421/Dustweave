@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product": "Dustweave",
-  "generatedUtc": "2026-11-16T05:22:13.7184066+00:00",
+  "generatedUtc": "2026-11-16T05:31:34.9751286Z",
   "purpose": "Repository-local build input inventory",
   "entryProject": "src/Desktop/Dustweave.Desktop.csproj",
   "projects": [
@@ -4940,7 +4940,7 @@
     },
     {
       "path": "src/Territory/desktop/TerritoryWindow.Smoke.cs",
-      "sha256": "5c865739db831aa9c8a22085e270247c043688a0d8ecd84e581927fdad7e295d"
+      "sha256": "ecf71fe2888b9745cd84e142bd9e8bc36d4f19365891f5ae7994cc4879ce0af6"
     },
     {
       "path": "src/Territory/desktop/TerritoryWindow.xaml",
@@ -5592,7 +5592,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/Cases/MainThreadReadinessCases.cs",
-      "sha256": "511d5f208a9103dcd2d4c37a29019017da4a750413b6f4896eb3c5184f8ab3e1"
+      "sha256": "dd2285a7c6370e3f13f15509e50b7e19df386eed9f73faad53f6b061a5ddadaa"
     },
     {
       "path": "tests/Dustweave.Tests/Cases/ManagedBootstrapCases.cs",
