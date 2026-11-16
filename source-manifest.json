@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product": "Dustweave",
-  "generatedUtc": "2026-11-16T05:16:40.3324077+00:00",
+  "generatedUtc": "2026-11-16T05:22:13.7184066+00:00",
   "purpose": "Repository-local build input inventory",
   "entryProject": "src/Desktop/Dustweave.Desktop.csproj",
   "projects": [
@@ -5124,7 +5124,7 @@
     },
     {
       "path": "src/Territory/README.en.md",
-      "sha256": "908dfa1c9b175ca2efab76840ceb4fbfc670436974a20d78384ff79d0884a8ad"
+      "sha256": "9208539ed62890820d09d32b5d022f857a5fc8a4b96ea9670f941d53b9509228"
     },
     {
       "path": "src/Territory/README.md",

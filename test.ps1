@@ -25,8 +25,9 @@ $proc=[Diagnostics.Process]::Start($start)
 $stdout=$proc.StandardOutput.ReadToEndAsync();$stderr=$proc.StandardError.ReadToEndAsync()
 # Full-suite process/storage waits plus the optimizer oracles can exceed eight
 # minutes on slower machines. Keep the same bounded 30-minute formal gate used
-# by release validation; targeted checks retain their three-minute deadline.
-$deadline=[DateTime]::UtcNow.AddMinutes($(if($Groups.Count){3}else{30}))
+# by release validation. Large scoped release batches combine several bounded
+# process/recovery groups, so allow ten minutes; small targeted runs retain three.
+$deadline=[DateTime]::UtcNow.AddMinutes($(if(!$Groups.Count){30}elseif($Groups.Count -gt 12){10}else{3}))
 while(!$proc.WaitForExit(1000)){
  if([DateTime]::UtcNow -gt $deadline){throw "Tests remain active (PID $($proc.Id)): $output. Inspect before retrying."}
 }

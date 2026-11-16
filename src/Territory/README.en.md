@@ -69,7 +69,7 @@ Cooking does not buy ingredients or switch dishes. When enabled, two separate sa
 
 Under **Planting and cooking**, choose **Balance a recipe** or **Plant a fixed crop**. Connect to load crop names and unlock status, then choose the crop to keep planting in actual native batches. Changes wait for the current planting transaction to finish; budgets and batch progress are preserved. Automatic cooking has its own recipe selection and remains optional.
 
-A* refines narrow passages when the coarse grid fails. Ground checks and discovered routes are cached and warmed incrementally while idle; upcoming edges are checked live. Scene, layout, character and local resource changes invalidate the relevant cache. NavMesh remains optional and off by default.
+A* refines narrow passages when the coarse grid fails. Ground checks and discovered routes are cached and warmed incrementally while idle; upcoming edges are checked live. Scene, layout, character and local resource changes invalidate the relevant cache. All movement uses the physical A* planner.
 
 ## Separate gathering and planting passes
 
