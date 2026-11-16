@@ -13,7 +13,8 @@ public sealed class DailySchedulePanel : UserControl
     private static DailyLanguage L => DailyLanguage.Current;
     private readonly CheckBox enabled = new();
     private readonly CheckBox takeover = new(), closeGame = new();
-    private readonly ComboBox mode = new() { MinWidth = 180 }, maximum = new() { Width = 80, ItemsSource = new[] { 1, 2, 3, 4 } };
+    private readonly ComboBox mode = new() { MinWidth = 180 }, maximum = DailyParallelCapacity.Create();
+    private readonly TextBlock capacityWarning = DailyParallelCapacity.Warning();
     private readonly WrapPanel parallelSettings = new() { Margin = new(0, 10, 0, 0) };
     private readonly StackPanel multipleAccountOptions = new();
     private readonly TextBlock singleAccountMode = Text("schedule.single_mode");
@@ -54,6 +55,7 @@ public sealed class DailySchedulePanel : UserControl
         parallelSettings.Children.Add(limit); parallelSettings.Children.Add(maximum);
         L.Bind(maximum, System.Windows.Automation.AutomationProperties.NameProperty, "parallel.maximum");
         multipleAccountOptions.Children.Add(parallelSettings);
+        multipleAccountOptions.Children.Add(capacityWarning);
         singleAccountMode.Margin = new(0, 12, 0, 0);
         singleAccountMode.SetResourceReference(TextBlock.ForegroundProperty, "MutedInk");
         execution.Children.Add(singleAccountMode);
@@ -64,7 +66,7 @@ public sealed class DailySchedulePanel : UserControl
         var setup = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 10, 0, 0) };
         L.Bind(setup, ContentControl.ContentProperty, "sandbox_setup.help");
         setup.Click += (_, _) => SandboxSetupRequested?.Invoke(); multipleAccountOptions.Children.Add(setup);
-        mode.SelectionChanged += (_, _) => setup.Visibility = parallelSettings.Visibility = mode.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        mode.SelectionChanged += (_, _) => capacityWarning.Visibility = setup.Visibility = parallelSettings.Visibility = mode.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
         takeover.Margin = new(0, 16, 0, 0); L.Bind(takeover, ContentControl.ContentProperty, "schedule.takeover"); execution.Children.Add(takeover);
         var takeoverHint = Text("schedule.takeover_hint", 12); takeoverHint.Margin = new(24, 6, 0, 0); takeoverHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedInk"); execution.Children.Add(takeoverHint);
         content.Children.Add(execution);

@@ -1,5 +1,26 @@
 [
 {
+  "Version": "1.7.5",
+  "Date": "2026-11-16",
+  "Notes": {
+    "zh-CN": [
+      "领地工具统一使用 A* 寻路，移除游戏原生寻路开关；旧版已开启该选项的设置也会自动改用 A*，保留载具、冲刺与跳跃辅助。",
+      "修复周任务在旋转的城门、围栏附近可能原地不动并暂缓的问题，按实际障碍形状规划绕行。",
+      "手动执行和定时任务最多支持 8 个沙盒并行；5–8 个标注高负载并显示稳定性提醒，默认数量及已有选择保持不变。"
+    ],
+    "zh-TW": [
+      "領地工具統一使用 A* 尋路，移除遊戲原生尋路開關；舊版已開啟該選項的設定也會自動改用 A*，保留載具、衝刺與跳躍輔助。",
+      "修復週任務在旋轉的城門、圍欄附近可能停在原地並暫緩的問題，依實際障礙形狀規劃繞行。",
+      "手動執行與定時任務最多支援 8 個沙盒同時執行；5–8 個標示高負載並顯示穩定性提醒，預設數量與既有選擇維持不變。"
+    ],
+    "en-US": [
+      "Territory now always uses A* pathfinding. The game-native routing switch is removed, including for previously saved settings. Vehicle, dash and jump assistance remain available.",
+      "Fixes weekly tasks stalling near rotated gates or fences by planning around their actual obstacle shape.",
+      "Manual and scheduled batches support up to 8 concurrent sandboxes. Options 5–8 show a high-load label and stability warning; defaults and existing selections are preserved."
+    ]
+  }
+},
+{
   "Version": "1.7.4",
   "Date": "2026-11-14",
   "Notes": {

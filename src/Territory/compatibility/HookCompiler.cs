@@ -41,7 +41,7 @@ public static class HookCompiler
     }
     private static void ValidateEnums(ResolvedBindings r)
     {
-        foreach(var pair in new[]{("MoveKind","CharController",0),("MoveKind","Navigation",1),("ToolKind","LoggingTool",2),("ToolKind","MiningTool",3),("ToolKind","FarmingTool",4),("FunctionKind","LoggingAble",1),("FunctionKind","MiningAble",2),("FunctionKind","FarmingAble",3)})
+        foreach(var pair in new[]{("MoveKind","CharController",0),("ToolKind","LoggingTool",2),("ToolKind","MiningTool",3),("ToolKind","FarmingTool",4),("FunctionKind","LoggingAble",1),("FunctionKind","MiningAble",2),("FunctionKind","FarmingAble",3)})
         {
             var f=r.Types[r.Contract.Roles[pair.Item1]].Fields.SingleOrDefault(f=>f.Name==pair.Item2&&f.HasConstant);
             if(f==null||Convert.ToInt32(f.Constant)!=pair.Item3)throw new InvalidOperationException("领地枚举身份发生变化："+pair);
@@ -97,8 +97,6 @@ public static class HookCompiler
         if(!start.HasBody||!start.Body.Instructions.Any(i=>i.Operand is MethodReference m&&m.Name=="SetPlayerMoveState"))throw new InvalidOperationException("角色起步入口缺少移动状态设置");
         var back=(MethodDefinition)BindingResolver.Api(r,r.Contract.Apis.Single(a=>a.Role=="Ui.Back"));
         if(!back.HasBody||!back.Body.Instructions.Any(i=>i.Operand is MethodReference m&&m.Name=="OnClickUI"))throw new InvalidOperationException("弹窗确认入口缺少原生确认事件派发");
-        var nav=(MethodDefinition)BindingResolver.Api(r,r.Contract.Apis.Single(a=>a.Role=="Player.SetMoveNav"));
-        if(nav.IsStatic||nav.ReturnType.FullName!="System.Boolean"||!nav.HasBody||!nav.Body.Instructions.Any(i=>i.Operand is MethodReference m&&m.DeclaringType.Name=="MoveController"&&m.Name=="SetMoveNav"))throw new InvalidOperationException("角色寻路入口缺少原生完整路径检查");
 
     }
     private static string[] JumpSpeedFields(ResolvedBindings r)

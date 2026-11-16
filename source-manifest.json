@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product": "Dustweave",
-  "generatedUtc": "2026-11-13T13:34:33.5959841+08:00",
+  "generatedUtc": "2026-11-16T05:16:40.3324077+00:00",
   "purpose": "Repository-local build input inventory",
   "entryProject": "src/Desktop/Dustweave.Desktop.csproj",
   "projects": [
@@ -172,7 +172,7 @@
     },
     {
       "path": "Directory.Build.props",
-      "sha256": "db244ad75e1ca6e10398a765689c696588b3aeff95cde84d873801fee1c433cd"
+      "sha256": "469b076acf6825b46393057c4df7feec40c065ee4e2a1f81534fd7f69090e445"
     },
     {
       "path": "docs/ALL_IN_ONE_DISTRIBUTION.md",
@@ -188,7 +188,7 @@
     },
     {
       "path": "docs/DEVELOPMENT.md",
-      "sha256": "9783311e63edfdb8914fb4974a1b531ef3bc1ea58e5e7a30966a1b50c299b46f"
+      "sha256": "be53e75edf53f00d56d38494157b956ac862143dbd6467ebb08d524f44a84441"
     },
     {
       "path": "docs/package/README.en.md",
@@ -240,7 +240,7 @@
     },
     {
       "path": "package.ps1",
-      "sha256": "5a3ed4c45aff99196e98eb3735bb298ce3040572cfb4690f12dc64c42f300598"
+      "sha256": "a4b11e42320a2658d30af47e8db634759a04c22b2e7f763a45f0862ec77a000b"
     },
     {
       "path": "scripts/build-update-acceptance.ps1",
@@ -380,7 +380,7 @@
     },
     {
       "path": "src/ApostleDefense/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/ApostleDefense/core/AppVersion.cs",
@@ -404,7 +404,7 @@
     },
     {
       "path": "src/ApostleDefense/core/packages.lock.json",
-      "sha256": "d70df7b662697226d984e64facd05027b09a45db5f174c9e88f7bc290c3a45fe"
+      "sha256": "be384071d56cf5513b4a58ab71afb35e5e9d647610237975ab7b9ad2a8ded109"
     },
     {
       "path": "src/ApostleDefense/core/RecoveryBackoff.cs",
@@ -820,11 +820,11 @@
     },
     {
       "path": "src/Connection/FieldAvoidancePlanner.cs",
-      "sha256": "d92fb3c97000cab4c564c17dad04fb328271ac0ff3adb1f1b78010a7a6d450da"
+      "sha256": "86499d428c94600a077e28e49e9066275faa5a2e12a620b222f9f8a4284cd22b"
     },
     {
       "path": "src/Connection/FieldRoutePilot.cs",
-      "sha256": "50c9577335807877864559ea08726d22158c90f044b13697b1c224f170d1b01f"
+      "sha256": "ef22a3eed2018665a8c1b49f5e7716f9a1a1cf3015d8c8c84929c09ec793db0a"
     },
     {
       "path": "src/Connection/FriendshipNative.cs",
@@ -956,7 +956,7 @@
     },
     {
       "path": "src/Connection/WeeklyNpcNative.cs",
-      "sha256": "309a93824a6a503eae70582437c26b81d7c7fc6c1f59dc5bbf7a5e05f614e19d"
+      "sha256": "97efc79b003bb499519bc488b26793fe3e0bbba62a30fa1143ee100b8a41f997"
     },
     {
       "path": "src/Connection/WeeklyNpcProgressGuard.cs",
@@ -1348,7 +1348,7 @@
     },
     {
       "path": "src/Core/DailyParallel.cs",
-      "sha256": "7656e5a1641cbf78a5bd13003bb21fccf03d6682eff260b6a49d01b5b0593a6d"
+      "sha256": "8184e35a2a62b0c04d09528513da9997fb49b7aa924662bdf512c23b2562d51f"
     },
     {
       "path": "src/Core/DailyParallelLease.cs",
@@ -1980,7 +1980,7 @@
     },
     {
       "path": "src/Desktop/DailyParallelPanel.cs",
-      "sha256": "99439ea2add60c7a3af13cfb836ebba5246b4fd2baa36fb20586149cf5d7632d"
+      "sha256": "001b3d81e5b6986adadd8854a107a97b610238665e1a812dc04ebe06a935ba39"
     },
     {
       "path": "src/Desktop/DailyParallelWorker.cs",
@@ -2028,7 +2028,7 @@
     },
     {
       "path": "src/Desktop/DailySchedulePanel.cs",
-      "sha256": "e2f323be590a9eaaf3a727a5b16ea242339aa1a5890b2691a7759a5f5f9bcfe5"
+      "sha256": "96f6a540a048af6a70d8b09d265e7e1efc42d228d49b0e28a17492541db87f70"
     },
     {
       "path": "src/Desktop/DailySettingsCatalog.cs",
@@ -2172,7 +2172,7 @@
     },
     {
       "path": "src/Desktop/Localization/releases.json",
-      "sha256": "016403f75f1565d4ebc2925cacf93a5a303829381845cf9094feab00eff7071c"
+      "sha256": "fd146771b619b69cca2717e46a52a1a226ea223d3fdafab0b044290511261833"
     },
     {
       "path": "src/Desktop/Localization/runtime.json",
@@ -2180,7 +2180,7 @@
     },
     {
       "path": "src/Desktop/Localization/strings.json",
-      "sha256": "55ce2a02e478b57685145c36ab92b6c8a44611a3e6514783db4d80c8a110c415"
+      "sha256": "dc632ff209999d436686ada8b07f583c901ecebec963d0d9f9390decd2f635f3"
     },
     {
       "path": "src/Desktop/LocalizedTextCatalog.cs",
@@ -2308,11 +2308,11 @@
     },
     {
       "path": "src/Desktop/MainWindow.Parallel.cs",
-      "sha256": "f520a1be093728aac3e50dc844b6fb015f720b28dca612c11d2f4404952f42fd"
+      "sha256": "77a2b004ddc346a069d6e7909f0225f2f8457e6fda0840241b3648b48dc3c2a5"
     },
     {
       "path": "src/Desktop/MainWindow.Parallel.Smoke.cs",
-      "sha256": "cb5b767e4015fb1470c043b9f70810fb58424e6b3e0b11da86213ac056f28625"
+      "sha256": "d1e4bcb48a2d1a12a4250ed2a61ff4d215954698ceb9aa0a84ec5e1f21a39dcf"
     },
     {
       "path": "src/Desktop/MainWindow.PluginMarket.cs",
@@ -2428,7 +2428,7 @@
     },
     {
       "path": "src/Desktop/MainWindow.xaml.cs",
-      "sha256": "3db3b3df7a64ca96b45d09cddbc2101d2f31dc90468fb1ee740490838ac511ed"
+      "sha256": "c6ebfce1076cb66530e47b8a6d624bc5c7c5c6155d7a3849f03064a1ff50f7a6"
     },
     {
       "path": "src/Desktop/ManagedToolPlugin.cs",
@@ -2580,7 +2580,7 @@
     },
     {
       "path": "src/Equipment/connection/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/Equipment/connection/PolicyChecks.cs",
@@ -2656,7 +2656,7 @@
     },
     {
       "path": "src/Equipment/core/packages.lock.json",
-      "sha256": "e80792f24293b5a3acfe5fa48627608b2f3d9b5d7b750d3485203bb9c05c4f3f"
+      "sha256": "ab5a7259c3b5c4bf2bffeb2ad382a2403569c14fdb06bba09413df774b8c695b"
     },
     {
       "path": "src/Equipment/desktop/app.manifest",
@@ -2916,7 +2916,7 @@
     },
     {
       "path": "src/FiendHunter/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/FiendHunter/core/Dustweave.FiendHunter.Core.csproj",
@@ -2924,7 +2924,7 @@
     },
     {
       "path": "src/FiendHunter/core/packages.lock.json",
-      "sha256": "da6a14d356dea9b236fcbd295c543068d87b390377c6327ecd9707726728041e"
+      "sha256": "1224f9f72e3a5b8ec535e1bd75c730edfa8d01ee2bf85fbd8f1e6da9cefa40a7"
     },
     {
       "path": "src/FiendHunter/desktop/app.manifest",
@@ -3132,7 +3132,7 @@
     },
     {
       "path": "src/Fishing/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/Fishing/compatibility/RecoveryBindings.cs",
@@ -3156,7 +3156,7 @@
     },
     {
       "path": "src/Fishing/core/packages.lock.json",
-      "sha256": "be6c566249c14a1733496700c5a86883f6672078a00fe65cfa60d4e22ef3d827"
+      "sha256": "3ee417e596ee14c7825dee5f99c168b33fa0dd73a3544c8bbb1d364c9de9908e"
     },
     {
       "path": "src/Fishing/desktop/app.manifest",
@@ -3440,7 +3440,7 @@
     },
     {
       "path": "src/InfiniteGacha/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/InfiniteGacha/core/Client.cs",
@@ -3460,7 +3460,7 @@
     },
     {
       "path": "src/InfiniteGacha/core/packages.lock.json",
-      "sha256": "fb39d47bdb6eb9394bd85cff737c5a753fea1a1ccee5829005a424f0e66c0fc7"
+      "sha256": "e0d0b4a46ae6f007a242911bf17a3a69820b1e35254c0535b4c047ebbca2fe7f"
     },
     {
       "path": "src/InfiniteGacha/core/PoolChoice.cs",
@@ -3788,7 +3788,7 @@
     },
     {
       "path": "src/Rhythm/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/Rhythm/core/Dustweave.Rhythm.Core.csproj",
@@ -3796,7 +3796,7 @@
     },
     {
       "path": "src/Rhythm/core/packages.lock.json",
-      "sha256": "8c54349548de1ba16a801003cc9598281983acfcc322e6992aa7649b1c86d993"
+      "sha256": "1993c1ecb87cd08d3a661ae8aee28a0354edabe8ebd01e978c1cb3b98014e13d"
     },
     {
       "path": "src/Rhythm/core/RhythmConnection.cs",
@@ -4044,7 +4044,7 @@
     },
     {
       "path": "src/SecretVision/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/SecretVision/core/AdaptivePlanner.cs",
@@ -4080,7 +4080,7 @@
     },
     {
       "path": "src/SecretVision/core/packages.lock.json",
-      "sha256": "5a64efd71f0c3368cde7c5060ce38bc1bad62acee188c521ffc3b3d4b19f270d"
+      "sha256": "2ce67fa78db3d14caba74ac6167cde2b36f5cf05347ed676f839d8e882558b17"
     },
     {
       "path": "src/SecretVision/core/Planning.cs",
@@ -4376,7 +4376,7 @@
     },
     {
       "path": "src/Sichuan/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/Sichuan/core/Dustweave.Sichuan.Core.csproj",
@@ -4384,7 +4384,7 @@
     },
     {
       "path": "src/Sichuan/core/packages.lock.json",
-      "sha256": "559e884703ca0376ce32cdc712124f2f09934b3e789d512650322d5afc466e02"
+      "sha256": "09a9a1fd91c12d94d356aabee588b3ca95cb66395402c5fad843c94a75a4b123"
     },
     {
       "path": "src/Sichuan/core/SichuanAutomationController.cs",
@@ -4744,7 +4744,7 @@
     },
     {
       "path": "src/Soul/packages.lock.json",
-      "sha256": "d2667e7e7d1ca02f03b429b70edd01a1c7fb68b256766c9ca5a9a62e3958a118"
+      "sha256": "b7f37b0b54b2b313f13469073aa89069fe1d0e2f1030f0bc100f816e49c499fd"
     },
     {
       "path": "src/Soul/README.md",
@@ -4848,11 +4848,11 @@
     },
     {
       "path": "src/Territory/compatibility/contract.json",
-      "sha256": "4bf9d56e27b554ee74e3b7c92cefac664b615f4b5dc88be02c9e093dead84e47"
+      "sha256": "4e8ba9840942856a849300b6bff2e2932cf0c5d40999086151986ba2db8c8349"
     },
     {
       "path": "src/Territory/compatibility/ContractGenerator.cs",
-      "sha256": "4ab5fc355477d6604bf1cca60405a37046aa1438a91d8f2660a9db88494f1ee9"
+      "sha256": "4e98446c040b8e9acc77d0de1ba7b45974e5c16e2b3bf89fa2a0f66aefa8e0d8"
     },
     {
       "path": "src/Territory/compatibility/Dustweave.Territory.Compatibility.csproj",
@@ -4860,7 +4860,7 @@
     },
     {
       "path": "src/Territory/compatibility/HookCompiler.cs",
-      "sha256": "ad04f4aa22751ec2440837b9fbf85ee93c7610a69a80d7dfcc1a05b8ab69aba7"
+      "sha256": "e677792e3a1aeb45529610fc776090fd4a904d889c4c645b2019c72f4c5e55cb"
     },
     {
       "path": "src/Territory/compatibility/MetadataIndex.cs",
@@ -4868,7 +4868,7 @@
     },
     {
       "path": "src/Territory/compatibility/packages.lock.json",
-      "sha256": "0af9d216e14fa427f2f8d468a5ff6f27b960bb9f33a92cde5348cb52a21a7b3c"
+      "sha256": "916311fa59822720f456f827a7236f54e67a516beed2411d6e7eb4b483d8a123"
     },
     {
       "path": "src/Territory/compatibility/SaffronBindings.cs",
@@ -4888,7 +4888,7 @@
     },
     {
       "path": "src/Territory/core/packages.lock.json",
-      "sha256": "f5f015bcdc638cd391d053e460f5a3b294d7b623813444d6d361a05bb5780b35"
+      "sha256": "4985bd62f040350308a0ca5b4af901c38c81511c3c1e3e3a20d84bf01ec01422"
     },
     {
       "path": "src/Territory/core/TerritoryConnection.cs",
@@ -4896,7 +4896,7 @@
     },
     {
       "path": "src/Territory/core/TerritoryControlLink.cs",
-      "sha256": "5a5d0bd1160e7485782950ca1d5900293c4a9c5df677eb619e965a25e7c38c7d"
+      "sha256": "0376687a2e85aea52f57fe61df862ba96f360afde056c561816a0aac90879cbf"
     },
     {
       "path": "src/Territory/core/TerritoryDiagnostics.cs",
@@ -4912,7 +4912,7 @@
     },
     {
       "path": "src/Territory/desktop/App.xaml.cs",
-      "sha256": "734c3edb7fc981b1a51c46db44f12195679392b95ce187a99b59a1e3f9438b86"
+      "sha256": "11e981ef215db308869b14004a85baf3ebefe4da2250165fbdfe3a918bd7e90e"
     },
     {
       "path": "src/Territory/desktop/ConnectionSmoke.cs",
@@ -4940,19 +4940,19 @@
     },
     {
       "path": "src/Territory/desktop/TerritoryWindow.Smoke.cs",
-      "sha256": "a82acedc44dec14fe32a1b19ccb7c8a28a2a125f078fcbb5ac3d41affc7f1cc0"
+      "sha256": "5c865739db831aa9c8a22085e270247c043688a0d8ecd84e581927fdad7e295d"
     },
     {
       "path": "src/Territory/desktop/TerritoryWindow.xaml",
-      "sha256": "d3314b42cedc6eeee36939f3a1525de3126e74d8dde084e858b5945c3f358594"
+      "sha256": "38942465ced1d804603b27f8ab8fda13141a98f2163f1498b18f1fc187386d8b"
     },
     {
       "path": "src/Territory/desktop/TerritoryWindow.xaml.cs",
-      "sha256": "bf4551ff6382dc644ade9110d66fb10b5259db51c3615cc1f920562c655e04ab"
+      "sha256": "36c2441b62c404a5775f96a10e0b10705842a07e476aa0b1cb54083aa125bdea"
     },
     {
       "path": "src/Territory/desktop/UiLabels.cs",
-      "sha256": "412c1b798dfe2b834f8ef2742e6bb71efc89f1b413dc90f7c99ae42c58505631"
+      "sha256": "b6664cc0fbefd7c0a26dcb905cd19653fbb09eaed690e047761975ea9e69f11a"
     },
     {
       "path": "src/Territory/desktop/WindowText.cs",
@@ -4984,7 +4984,7 @@
     },
     {
       "path": "src/Territory/hook/RuntimeEngine.cs",
-      "sha256": "8e74506d0f2d7b6c009e8332780e8a1ba534a01a54878e1a1b12ecfa682fb6c1"
+      "sha256": "1aeae3f0e765d4f373a09600cc4e51ede34ae5e6532f2477587c4a1d32632063"
     },
     {
       "path": "src/Territory/hook/RuntimeGatheringPosition.cs",
@@ -5020,7 +5020,7 @@
     },
     {
       "path": "src/Territory/hook/RuntimeRouting.cs",
-      "sha256": "69dc6bfd868a7a5deabc3cd3c6a05815ab326e6669c56c8a198e65a640eacf13"
+      "sha256": "99dfe613165cfe0881add818ace4360358aed176dfab9e73427f049a0a44a114"
     },
     {
       "path": "src/Territory/hook/RuntimeSaffron.cs",
@@ -5036,7 +5036,7 @@
     },
     {
       "path": "src/Territory/hook/RuntimeTravel.cs",
-      "sha256": "50e4e16f6efcfc090f69b496393aac18aa61e5a08f1944839d2cd583aeeb077c"
+      "sha256": "f41b680598bbbe2c648e5a8cfe63beb870b5810cac9147eba573a787db042d4e"
     },
     {
       "path": "src/Territory/hook/RuntimeTraversal.cs",
@@ -5044,7 +5044,7 @@
     },
     {
       "path": "src/Territory/hook/SceneProbe.cs",
-      "sha256": "a55487935266ab1ac1f5b6520c80ee6f8ebab559a5f894c0170d3379fd53e992"
+      "sha256": "4661d7b2e177269392499310cd77fe8f01b68d5686cfa3fc52f68d19b1bc7465"
     },
     {
       "path": "src/Territory/hook/TerritoryBindings.cs",
@@ -5112,7 +5112,7 @@
     },
     {
       "path": "src/Territory/localization/en-US.json",
-      "sha256": "a6dc7629b90d46aa9396b701cf5bf1a5d238f99bd5f138714df58e357489cc73"
+      "sha256": "d1f4744e63f27c8777f0bb9d7da84c343b01ebccc8059b00afeac7061dec90b7"
     },
     {
       "path": "src/Territory/localization/LanguageCatalog.cs",
@@ -5120,15 +5120,15 @@
     },
     {
       "path": "src/Territory/localization/zh-CN.json",
-      "sha256": "a266886aec51de9110a06acd6d431e34c9d9d34b0a33cff12025665593d91203"
+      "sha256": "f4b110ea277ba166e0abc3e6464b29c78d1fbe3e9dbecbad05eeb52d32ae7ce3"
     },
     {
       "path": "src/Territory/README.en.md",
-      "sha256": "a8159c4c2584a34406c3cb5d9f315c46ac30878f50c316bcd9a799ea9131ff75"
+      "sha256": "908dfa1c9b175ca2efab76840ceb4fbfc670436974a20d78384ff79d0884a8ad"
     },
     {
       "path": "src/Territory/README.md",
-      "sha256": "fccb706c88fb2a813bb5967cff0e68195ca2f34be2a5f03def075fef6e51c423"
+      "sha256": "d424665b1b1a439945d14c78af407f564b01abb0871b0e2d2faa8e4ef62af621"
     },
     {
       "path": "src/Territory/shared/CookingProgress.cs",
@@ -5208,7 +5208,7 @@
     },
     {
       "path": "src/Territory/shared/TerritoryModels.cs",
-      "sha256": "24055d383386b9e4664b03360734259aa53bbfe82f3058603d5e8439c965f063"
+      "sha256": "452fd4af5c93bda590dfc88175c063f52ae9d51da28fc2052431328783f510b2"
     },
     {
       "path": "src/Territory/shared/TerritoryStorage.cs",
@@ -5272,7 +5272,7 @@
     },
     {
       "path": "src/ToolHost/packages.lock.json",
-      "sha256": "c53651574220e1603e6b8ca2f19fa4a70395fb3bf8e3575e686a4ed78db46225"
+      "sha256": "0a926ac1368d9352cf442dc0fdbeb656b32d7743a6ec74ff193739857c4a8bb1"
     },
     {
       "path": "src/ToolHost/Program.cs",
@@ -5284,7 +5284,7 @@
     },
     {
       "path": "src/ToolPluginApi/packages.lock.json",
-      "sha256": "60c1e9169fbf3fd58356d35d9d939d17c8df6b402e17bd417b515118e6b5db4b"
+      "sha256": "88375fdc71350548252f1e8ac425dc57334d58bb124a342f03e25ffe05774b9c"
     },
     {
       "path": "src/ToolPluginApi/ToolPluginContext.cs",
@@ -5484,7 +5484,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/Cases/FieldAvoidanceCases.cs",
-      "sha256": "92b92b2e5a144ad2fc9ab68fa994f8f5d5b436b5899d4d91062e2fbf327b0609"
+      "sha256": "6cdea9a3d19047ebf3248408c2b7e8befe67ff71692bd0cc1ec0542f6a5438e9"
     },
     {
       "path": "tests/Dustweave.Tests/Cases/FieldRouteArrivalCases.cs",
@@ -5680,7 +5680,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/Cases/ParallelCases.cs",
-      "sha256": "d83cf2b6b60755b710a8ebcd5359134f1043a02a2848859e577d5a16a8b9242e"
+      "sha256": "989b6ffbf92028293e82e2f4d70178402de2939b9001eac2f15f1cc3172c1a9a"
     },
     {
       "path": "tests/Dustweave.Tests/Cases/ParallelProcessCases.cs",
@@ -5796,7 +5796,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/Cases/SchedulingUpdatesCases.cs",
-      "sha256": "e04a9134f706fb49478a8a93e212cc79f61bd8fa34b7155d43364d27c6303953"
+      "sha256": "0ca5194dcfdd7d2a55562d8134f8f0c778b86ab13ecef1ff39c38c59c51c0b27"
     },
     {
       "path": "tests/Dustweave.Tests/Cases/ShopFavoriteCompatibilityCases.cs",
@@ -5880,7 +5880,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/Cases/TerritoryNavigationCases.cs",
-      "sha256": "cd1eff5253f175f19f12ea15bec1055d1a9e489c6b9e0a6ae255f2550620c32a"
+      "sha256": "bbc7f5346c3a8411c7ef8640d290779fef994bfc83b7d56f62bcc392f406ffd8"
     },
     {
       "path": "tests/Dustweave.Tests/Cases/TestPaths.cs",
@@ -6012,7 +6012,7 @@
     },
     {
       "path": "tests/Dustweave.Tests/packages.lock.json",
-      "sha256": "c97de639783fcd922a2e86115852b7d14d16cfee8c49516a6f51d7e4ec67cca7"
+      "sha256": "f06149ecb81974046347af4deaa7e0a097732b12a1f425d5ed963982c68feb99"
     },
     {
       "path": "tests/Dustweave.Tests/Program.cs",
@@ -6184,7 +6184,7 @@
     },
     {
       "path": "tools/RuntimeCheck/packages.lock.json",
-      "sha256": "883b6990c6ccbd0bb0b9a33e8083bc2e92017018c2ca684e9361e7dc98b5c015"
+      "sha256": "c72047f0e51e166bdf46b61f06e37033359fdd45537ec8c5c303dc43890b2538"
     },
     {
       "path": "tools/RuntimeCheck/Program.cs",
@@ -6220,7 +6220,7 @@
     },
     {
       "path": "tools/TableExporter/packages.lock.json",
-      "sha256": "cb7676a2e9352b0df8a4e376791810686c2635ff334b0b4fa3be03f144dd5190"
+      "sha256": "eadea5a9d191cf8d282e162cffe83e72d13d8a12e5d41f4368d49a8d10e06117"
     },
     {
       "path": "tools/TableExporter/Program.cs",

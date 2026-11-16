@@ -1314,6 +1314,12 @@ public partial class MainWindow : Window
                 DailyJson.Write(Path.Combine(smoke!, "smoke.json"), new { status = "passed", scope = "scheduling", realGameTouched = false });
                 Application.Current.Shutdown(); return;
             }
+            if (Environment.GetEnvironmentVariable("DUSTWEAVE_UI_SMOKE_SCOPE") == "parallel-capacity")
+            {
+                L.Audit(); await CheckParallelCapacityForSmoke();
+                DailyJson.Write(Path.Combine(smoke!, "smoke.json"), new { status = "passed", scope = "parallel-capacity", realGameTouched = false });
+                Application.Current.Shutdown(); return;
+            }
             await CheckGameLocationForSmoke();
             if (Environment.GetEnvironmentVariable("DUSTWEAVE_UI_SMOKE_SCOPE") == "game-location")
             {

@@ -29,8 +29,8 @@ namespace BD2Territory.Runtime
   private readonly NavigationProgress navigation=new NavigationProgress();private readonly List<Vector3> triedDestinations=new List<Vector3>();
   private readonly InteractionProgress interaction=new InteractionProgress();
   private readonly Dictionary<string,TargetFailureMemory> failures=new Dictionary<string,TargetFailureMemory>();
-  private long resourceSelections;private string activeTargetKey="";private Vector3 finalDestination;private bool bypassing;private int detours;private Collider blockingCollider;private long lastProbe,nextResourceSelection;
-  private Component walkTarget;private Vector3 walkDestination;private long lastPathCheck;private string walkScene="";
+  private long resourceSelections;private string activeTargetKey="";private Vector3 finalDestination;private bool bypassing;private Collider blockingCollider;private long lastProbe,nextResourceSelection;
+  private Component walkTarget;private string walkScene="";
   private readonly Dictionary<string,LifeWorldObjectDBInfo> worldObjects=new Dictionary<string,LifeWorldObjectDBInfo>();
   private readonly Dictionary<int,FarmEmptyProgress> emptyProgress=new Dictionary<int,FarmEmptyProgress>();
   private string farmScene="";
@@ -458,25 +458,8 @@ namespace BD2Territory.Runtime
    lastInput=now;s.Reason="已面向目标，使用工具采集";
   }
   private NavMeshAgent NavAgent()=>move==null?null:B.Read("Player.NavAgent",move) as NavMeshAgent;
-  private static double PathLength(NavMeshPath path)
-  {double length=0;var corners=path.corners;for(int i=1;i<corners.Length;i++)length+=Vector3.Distance(corners[i-1],corners[i]);return length;}
-  private bool FindStand(Component target,Vector3 center,float radius,Vector3 from,NavMeshQueryFilter filter,bool retry,out Vector3 chosen,out double best)
-  {
-   chosen=Vector3.zero;best=double.PositiveInfinity;
-   foreach(var point in StandCandidates(target,center,radius,retry))
-   {
-    NavMeshHit hit;var path=new NavMeshPath();
-    if(!NavMesh.SamplePosition(point,out hit,.3f,filter)||FlatDistance(point,hit.position)>.08f)continue;
-    var standing=hit.position+Vector3.up*RootLift;if(!CanGatherAt(target,standing)||!StandClear(standing))continue;
-    if(!NavMesh.CalculatePath(from,hit.position,filter,path)||path.status!=NavMeshPathStatus.PathComplete||!SurfacePathAllowed(path.corners))continue;
-    double length=PathLength(path),direct=Vector3.Distance(from,hit.position);
-    if(length>Math.Max(12,direct*4+4)||length>=best)continue;best=length;chosen=hit.position;
-   }
-   return !double.IsInfinity(best);
-  }
   private void CaptureFailure(string reason)
   {if(DateTime.UtcNow.Ticks-lastProbe<TimeSpan.FromSeconds(5).Ticks)return;lastProbe=DateTime.UtcNow.Ticks;SceneProbe.Capture(reason);}
-  private static NavMeshQueryFilter NavFilter(NavMeshAgent agent)=>new NavMeshQueryFilter{agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
   private void SkipWalkTarget(Component target,TerritorySnapshot s,long now,string reason)
   {
    int id=target==null?navigation.Target:target.GetInstanceID();
@@ -496,66 +479,10 @@ namespace BD2Territory.Runtime
    {StopMove();navigation.Reset();triedDestinations.Clear();s.Reason="移动目标已变化，重新选择";return;}
    ContinueRoute(s,now,c);
   }
-  private void ContinueNavMesh(TerritorySnapshot s,long now,TerritoryControl c)
-  {
-   if(now-lastPathCheck<TimeSpan.FromMilliseconds(300).Ticks)return;lastPathCheck=now;
-   var from=player.transform.position;var agent=NavAgent();
-   if(!StandClear(walkDestination+Vector3.up*RootLift)){if(!BeginLocalRoute(walkTarget,s,now,"destination_obstructed"))SkipWalkTarget(walkTarget,s,now,"destination_obstructed");return;}
-   bool arrived=FlatDistance(from,walkDestination)<=.12f&&Math.Abs(from.y-walkDestination.y)<=.45f&&StandClear(from);
-   if(!bypassing)arrived=GatherStandReached(walkTarget,from,arrived,walkTarget is LifeGatheringObject nearby&&Detected(Kind(nearby)).Contains(nearby));
-   if(arrived&&bypassing){walkDestination=finalDestination;bypassing=false;B.InvokeOn("Player.StartMove",player);if(!(bool)B.InvokeOn("Player.SetMoveNav",move,walkDestination,null,true)){SkipWalkTarget(walkTarget,s,now,"bypass_resume_failed");return;}arrived=false;}
-   var path=new NavMeshPath();bool valid=agent!=null&&agent.isActiveAndEnabled&&agent.isOnNavMesh&&NavMesh.CalculatePath(from,walkDestination,NavFilter(agent),path)&&path.status==NavMeshPathStatus.PathComplete;
-   if(valid&&!SurfacePathAllowed(path.corners))
-   {move.ClearMove();move.StopMove();agent.ResetPath();if(!BeginLocalRoute(walkTarget,s,now,"water_requires_bridge"))SkipWalkTarget(walkTarget,s,now,"water_requires_bridge");return;}
-   double remaining=valid?PathLength(path):double.PositiveInfinity;
-   if(bypassing&&agent!=null){var rest=new NavMeshPath();if(NavMesh.CalculatePath(walkDestination,finalDestination,NavFilter(agent),rest)&&rest.status==NavMeshPathStatus.PathComplete)remaining+=PathLength(rest);else valid=false;}
-   var corners=valid?path.corners:new Vector3[0];Collider obstacle=null;
-   if(!arrived&&corners.Length>1){var d=corners[1]-from;d.y=0;var ahead=from+Vector3.ClampMagnitude(d,1.0f);obstacle=Obstacle(from,ahead);}
-   if(obstacle!=null)
-   {
-    // Plan around live solid geometry; visuals and placement footprints are not obstacles.
-    blockingCollider=obstacle;LocalStorage.Log("实体阻挡，立即规划绕行 target="+navigation.Target+" collider="+obstacle.name+" type="+obstacle.GetType().Name+" at="+obstacle.bounds.center);CaptureFailure("physical_obstacle");
-    agent.isStopped=true;CancelVehicle();s.Reason="前方路径被占用，规划绕行";
-    if(BeginLocalRoute(walkTarget,s,now,"physical_obstacle"))return;
-    SkipWalkTarget(walkTarget,s,now,"physical_obstacle_no_local_route");return;
-   }
-
-
-   // Native stoppingDistance can grow when stuck. Do not accept its 'arrived' flag across a fence.
-   var decision=navigation.Observe(now,remaining,valid,arrived);
-   if(decision==NavigationDecision.Moving){UpdateVehicle(now,c,remaining);if(player.IsGetOnVehicle())s.Reason="使用载具赶路";return;}
-   if(decision!=NavigationDecision.Moving&&decision!=NavigationDecision.Arrived&&BeginLocalRoute(walkTarget,s,now,navigation.Reason))return;
-   var target=walkTarget;string reason=navigation.Reason;
-   LocalStorage.Log("寻路结果 target="+navigation.Target+" decision="+decision+" reason="+reason+" remaining="+remaining.ToString("F2")+" best="+navigation.BestRemaining.ToString("F2"));
-   StopMove();
-   if(decision==NavigationDecision.Arrived){interaction.Select(navigation.Target);interaction.Arrived(now);gatheringReposition=false;s.Reason="已靠近目标，准备操作";return;}
-   if(decision==NavigationDecision.Skip){SkipWalkTarget(target,s,now,reason);return;}
-   s.Reason="路径未推进，尝试另一个可达落脚点";
-  }
   private bool Approach(Component target,Vector3 center,TerritorySnapshot s,long now,float radius,int angleStep=0)
   {
    if(navigation.Target!=target.GetInstanceID()){navigation.Select(target.GetInstanceID());triedDestinations.Clear();}travel.Select(target.GetInstanceID());
    return StartRoute(target,center,s,now,radius);
-  }
-  private bool ApproachNavMesh(Component target,Vector3 center,TerritorySnapshot s,long now,float radius)
-  {
-   if(navigation.Attempts>=NavigationProgress.MaxAttempts){if(!BeginLocalRoute(target,s,now,"approach_exhausted"))SkipWalkTarget(target,s,now,"approach_exhausted");return false;}
-   StopMotion();
-   // Keep the normal mode-switch / start / SetMoveNav sequence, without Field.Walk's ResumeNav callback.
-   // Pause the previous quest route; stopping territory automation must not resume it and run elsewhere.
-   var quest=B.Singleton(typeof(QuestNavigationManager));if(quest!=null)B.InvokeOn("Quest.Pause",quest);
-   ownsMove=true;walkTarget=target;walkScene=s.Scene;
-   B.InvokeOn("Player.ChangeMoveType",move,B.EnumObject("MoveKind","Navigation"));
-   var agent=NavAgent();
-   if(agent==null||!agent.isActiveAndEnabled||!agent.isOnNavMesh){if(!BeginLocalRoute(target,s,now,"nav_agent_unavailable"))SkipWalkTarget(target,s,now,"nav_agent_unavailable");return false;}
-   var from=player.transform.position;double best;Vector3 chosen;
-   FindStand(target,center,radius,from,NavFilter(agent),true,out chosen,out best);
-   if(double.IsInfinity(best)){if(!BeginLocalRoute(target,s,now,"no_bounded_complete_path"))SkipWalkTarget(target,s,now,"no_bounded_complete_path");return false;}
-   navigation.Begin(now,best);walkDestination=finalDestination=chosen;bypassing=false;detours=0;blockingCollider=null;triedDestinations.Add(chosen);lastPathCheck=now;
-   B.InvokeOn("Player.StartMove",player);
-   if(!(bool)B.InvokeOn("Player.SetMoveNav",move,chosen,null,true)){if(!BeginLocalRoute(target,s,now,"native_path_rejected"))SkipWalkTarget(target,s,now,"native_path_rejected");return false;}
-   LocalStorage.Log("寻路开始 target="+navigation.Target+" attempt="+navigation.Attempts+" from="+from+" to="+chosen+" route="+best.ToString("F2"));
-   lastInput=now;s.Reason="移动至目标";return false;
   }
   private void StopMove()
   {

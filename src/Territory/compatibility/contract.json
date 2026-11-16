@@ -7684,13 +7684,6 @@
       "Signature": "M|False|0|System.Void|"
     },
     {
-      "Role": "Player.SetMoveNav",
-      "Type": "PlayerMoveController",
-      "Member": "SetMoveNav",
-      "Arity": 3,
-      "Signature": "M|False|0|System.Boolean|UnityEngine.Vector3,System.Action,System.Boolean"
-    },
-    {
       "Role": "Quest.Pause",
       "Type": "QuestNavigationManager",
       "Member": "PauseNav",

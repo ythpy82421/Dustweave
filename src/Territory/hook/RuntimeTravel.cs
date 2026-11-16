@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.AI;
+
 using B=BD2Territory.Runtime.TerritoryBindings;
 namespace BD2Territory.Runtime
 {
@@ -48,29 +48,20 @@ namespace BD2Territory.Runtime
    var field=B.Read("Field.Instance",null);string state=B.Read("Field.MoveState",field)?.ToString();if(state=="DontMove"||state=="Anchored")return false;
    var manager=B.Singleton(typeof(FieldActionManager));if(manager==null||(bool)B.InvokeOn("Dash.Active",manager)||!(bool)B.InvokeOn("Dash.Can",manager)||(bool)B.InvokeOn("Dash.FieldAction",manager))return false;
    var data=B.Read("Dash.Data",manager);if(data==null||!(bool)B.InvokeOn("Dash.Ready",data))return false;
-   var agent=NavAgent();if(c.UseNavMesh&&!localMoving&&(agent==null||!agent.isActiveAndEnabled||!agent.isOnNavMesh))return false;
-   var from=player.transform.position;var filter=agent==null?new NavMeshQueryFilter():NavFilter(agent);var toward=finalDestination-from;toward.y=0;
+   var agent=NavAgent();
+   var from=player.transform.position;var toward=finalDestination-from;toward.y=0;
    if(obstacle!=null){toward=from-obstacle.bounds.center;toward.y=0;}if(toward.sqrMagnitude<.001f)toward=Vector3.forward;
    double best=double.PositiveInfinity;Vector3 selected=Vector3.zero;
    foreach(float degrees in new[]{0f,45f,-45f,90f,-90f,135f,-135f,180f})
    {
     var direction=Quaternion.Euler(0,degrees,0)*toward.normalized;
     // Verify an escape corridor longer than the intended 1.2 m burst, plus a walkable landing.
-    var p=from+direction*2.5f;NavMeshHit hit;
-    double cost;if(!SurfaceSegmentAllowed(from,p))continue;
-    if(localMoving||!c.UseNavMesh)
-    {
-     Vector3 end,landing;
-     if(!GroundPoint(p,out end)||!StaticLocalEdge(Point(from),Point(end),false)||!GroundPoint(from+direction*1.2f,out landing))continue;
-     cost=FlatDistance(landing,finalDestination);
-    }
-    else
-    {
-     if(!NavMesh.SamplePosition(p,out hit,.2f,filter)||Math.Abs(hit.position.y-from.y)>.4f||!StandClear(hit.position+Vector3.up*RootLift)||Obstacle(from,hit.position+Vector3.up*RootLift)!=null||NavMesh.Raycast(from,hit.position,out hit,filter))continue;
-     var landing=from+direction*1.2f;if(!NavMesh.SamplePosition(landing,out hit,.2f,filter)||!StandClear(hit.position+Vector3.up*RootLift))continue;
-     var path=new NavMeshPath();if(!NavMesh.CalculatePath(hit.position,finalDestination,filter,path)||path.status!=NavMeshPathStatus.PathComplete)continue;
-     cost=PathLength(path);if(cost>navigation.BestRemaining+8)continue;
-    }
+    var p=from+direction*2.5f;
+    if(!SurfaceSegmentAllowed(from,p))continue;
+    // Test the physical corridor and landing, without a native path query.
+    Vector3 end,landing;
+    if(!GroundPoint(p,out end)||!StaticLocalEdge(Point(from),Point(end),false)||!GroundPoint(from+direction*1.2f,out landing))continue;
+    double cost=FlatDistance(landing,finalDestination);
     if(cost>=best)continue;best=cost;selected=direction;
    }
    if(double.IsInfinity(best)||!travel.BeginDash(now,c.DashRecovery,true))return false;
@@ -99,17 +90,6 @@ namespace BD2Territory.Runtime
    StopEscape();LocalStorage.Log("冲刺结束，按实际位置重算 target="+navigation.Target+" moved="+distance.ToString("F2")+" at="+from);
    ResumeRouteAfterDash(s,now,c);
   }
-  private void ResumeNavMesh(TerritorySnapshot s,long now,TerritoryControl c)
-  {
-   var from=player.transform.position;
-   B.InvokeOn("Player.ChangeMoveType",move,B.EnumObject("MoveKind","Navigation"));var agent=NavAgent();
-   Vector3 chosen;double cost;var center=RouteCenter(walkTarget);
-   if(agent==null||!agent.isActiveAndEnabled||!agent.isOnNavMesh||!FindStand(walkTarget,center,.7f,from,NavFilter(agent),false,out chosen,out cost)||!navigation.Recover(now,cost))
-   {SkipWalkTarget(walkTarget,s,now,"dash_replan_unavailable");return;}
-   walkDestination=finalDestination=chosen;bypassing=false;lastPathCheck=now;
-   B.InvokeOn("Player.StartMove",player);
-   if(!(bool)B.InvokeOn("Player.SetMoveNav",move,chosen,null,true)){SkipWalkTarget(walkTarget,s,now,"dash_replan_rejected");return;}
-   s.Reason="脱困后重新寻路，继续原目标";
-  }
+
  }
 }

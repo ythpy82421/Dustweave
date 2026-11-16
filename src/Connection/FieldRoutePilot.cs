@@ -15,6 +15,9 @@ namespace BD2Daily.Live {
    [DataMember]public double Length,WaitSeconds,TotalTickMs,MaxTickMs;
    [DataMember]public bool Protected;
    [DataMember]public float[] Goal;
+   // Bounded failure evidence; never reuse a previous successful route's state.
+   [DataMember]public float[] Start;
+   [DataMember]public float[][] FailedPath,GateGeometry;
   }
   sealed class Motion {internal Vector3 Position,Velocity;internal long At;}
   static FieldRoutePilot current;static State state=new State();
@@ -53,23 +56,47 @@ namespace BD2Daily.Live {
   // Local NPC/prop approaches must not walk through an unrelated map trigger.
   // Deliberate gate travel does not opt in. Only enabled trigger volumes at the
   // player's elevation participate; no map, monster or collider is disabled.
-  static FieldExclusion[] GateExclusions(){
+  static FieldExclusion[] GateExclusions(out float[][] geometry){
    var player=GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὪὨὯὢὫὮὨὩὮὡὬ;
    var body=SquareRoutePilot.MovementBody(player.ὭὦὫὤὮὧὦὡὨὤὢ);
    float radius=body==null?.25f:body.radius*Math.Max(Math.Abs(body.transform.lossyScale.x),Math.Abs(body.transform.lossyScale.z));
    var extent=body==null?new Bounds(player.transform.position+Vector3.up*.5f,new Vector3(.5f,1,.5f)):body.bounds;
-   return Bridge.Find(typeof(GateSpotData)).Cast<GateSpotData>().Select(g=>g.ὣὥὥὮὣὧὢὠὡὨὬ)
-    .Where(c=>c!=null&&c.enabled&&c.isTrigger&&c.gameObject.activeInHierarchy&&c.bounds.max.y>=extent.min.y&&c.bounds.min.y<=extent.max.y)
-    .Select(c=>new FieldExclusion{Id=c.GetInstanceID(),Center=new FieldPoint(c.bounds.center.x,player.transform.position.y,c.bounds.center.z),
-     Radius=Math.Sqrt(c.bounds.extents.x*c.bounds.extents.x+c.bounds.extents.z*c.bounds.extents.z)+radius+.1}).ToArray();
+   var colliders=Bridge.Find(typeof(GateSpotData)).Cast<GateSpotData>().Select(g=>g.ὣὥὥὮὣὧὢὠὡὨὬ)
+    .Where(c=>c!=null&&c.enabled&&c.isTrigger&&c.gameObject.activeInHierarchy&&c.bounds.max.y>=extent.min.y&&c.bounds.min.y<=extent.max.y).ToArray();
+   // [center xyz, size xyz, character radius] of the exact participating bounds.
+   geometry=colliders.Take(64).Select(c=>new[]{c.bounds.center.x,c.bounds.center.y,c.bounds.center.z,c.bounds.size.x,c.bounds.size.y,c.bounds.size.z,radius}).ToArray();
+   return colliders.Select(c=>{
+    var zone=new FieldExclusion{Id=c.GetInstanceID(),Center=new FieldPoint(c.bounds.center.x,player.transform.position.y,c.bounds.center.z),
+     HalfWidth=c.bounds.extents.x,HalfDepth=c.bounds.extents.z,Radius=radius+.1};
+    var box=c as BoxCollider;
+    if(box!=null){
+     var x=box.transform.TransformVector(Vector3.right);var z=box.transform.TransformVector(Vector3.forward);
+     // Preserve rotation instead of circumscribing the already expanded world
+     // AABB a second time. Tilted/sheared shapes retain their conservative AABB.
+     if(x.magnitude>0&&z.magnitude>0&&Math.Abs(x.normalized.y)<.001&&Math.Abs(z.normalized.y)<.001&&Math.Abs(Vector3.Dot(x.normalized,z.normalized))<.001){
+      var center=box.transform.TransformPoint(box.center);zone.Center=new FieldPoint(center.x,player.transform.position.y,center.z);
+      zone.HalfWidth=box.size.x*x.magnitude*.5;zone.HalfDepth=box.size.z*z.magnitude*.5;zone.Angle=Math.Atan2(x.z,x.x);
+     }
+    }
+    return zone;
+   }).ToArray();
   }
   internal static float Start(Vector3 target,bool protect,bool avoidGates=false){
    Cancel("replaced");
    var player=GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὪὨὯὢὫὮὨὩὮὡὬ;
-   var scan=Scan();var gates=avoidGates?GateExclusions():new FieldExclusion[0];
+   float[][] geometry=null;
+   var scan=Scan();var gates=avoidGates?GateExclusions(out geometry):new FieldExclusion[0];
+   state=new State{Status="planning",Protected=protect,Map=GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὮὬὬὮὠὮὪὠὧὩὪ.Id,
+    Start=new[]{player.transform.position.x,player.transform.position.y,player.transform.position.z},Goal=new[]{target.x,target.y,target.z}};
    var plan=Plan(player.transform.position,target,Elites(scan).Concat(gates).ToArray());
-   if(!plan.Found)throw new InvalidOperationException("travel_unreachable:"+plan.Reason);
-   state=new State{Status="walking",Protected=protect,Map=GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὮὬὬὮὠὮὪὠὧὩὪ.Id,Length=plan.Length,Queries=plan.Queries,Goal=new[]{target.x,target.y,target.z}};
+   state.Queries=plan.Queries;state.Length=plan.Length;
+   if(!plan.Found){
+    state.Status="stopped";state.Reason=plan.Reason;state.GateGeometry=geometry;
+    var failed=NativePath(P(player.transform.position),P(target),Mask());
+    state.FailedPath=failed==null?null:failed.Take(128).Select(p=>new[]{(float)p.X,(float)p.Y,(float)p.Z}).ToArray();
+    throw new InvalidOperationException("travel_unreachable:"+plan.Reason);
+   }
+   state.Status="walking";
    // Static gates need a checked route, not a stop at every NavMesh corner.
    // SetMoveNav handles those corners continuously, including the controller's
    // ground offset. Keep active avoidance for actual detours or moving hazards.

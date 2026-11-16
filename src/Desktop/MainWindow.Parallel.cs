@@ -118,11 +118,12 @@ public partial class MainWindow
         var enabled=new CheckBox { IsChecked=parallelOptions.Enabled,Margin=new(0,0,0,14) };L.Bind(enabled,ContentControl.ContentProperty,"parallel.enabled");body.Children.Add(enabled);
         var row=new WrapPanel { Margin=new(0,0,0,14) };
         var label=new TextBlock { VerticalAlignment=VerticalAlignment.Center,Margin=new(0,0,12,0) };L.Text(label,"parallel.maximum");row.Children.Add(label);
-        var maximum=new ComboBox { Width=90,ItemsSource=new[]{1,2,3,4},SelectedItem=parallelOptions.Maximum };row.Children.Add(maximum);body.Children.Add(row);
+        var maximum=DailyParallelCapacity.Create(parallelOptions.Maximum);row.Children.Add(maximum);body.Children.Add(row);
+        var capacityWarning=DailyParallelCapacity.Warning();body.Children.Add(capacityWarning);
         var help=new TextBlock { TextWrapping=TextWrapping.Wrap,Margin=new(0,0,0,16) };L.Text(help,"parallel.setup_help");body.Children.Add(help);
         var setup=new Button { HorizontalAlignment=HorizontalAlignment.Left,Margin=new(0,0,0,16) };
         L.Bind(setup,ContentControl.ContentProperty,"sandbox_setup.help");body.Children.Add(setup);
-        void EnableOptions(){maximum.IsEnabled=enabled.IsChecked==true;}
+        void EnableOptions(){maximum.IsEnabled=enabled.IsChecked==true;capacityWarning.Visibility=enabled.IsChecked==true?Visibility.Visible:Visibility.Collapsed;}
         enabled.Checked+=(_,_)=>EnableOptions();enabled.Unchecked+=(_,_)=>EnableOptions();EnableOptions();
         var save=new Button { HorizontalAlignment=HorizontalAlignment.Right,Style=(Style)FindResource("PrimaryButton") };L.Bind(save,ContentControl.ContentProperty,"parallel.save");body.Children.Add(save);
         var window=new Window { Owner=this,Width=520,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,Content=body,WindowStartupLocation=WindowStartupLocation.CenterOwner };L.Bind(window,TitleProperty,"parallel.settings");

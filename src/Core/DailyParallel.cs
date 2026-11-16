@@ -4,7 +4,9 @@ namespace Dustweave;
 
 public sealed record DailyParallelOptions(bool Enabled = false, int Maximum = 2, bool CloseGame = true)
 {
-    public void Validate() { if (Maximum is < 1 or > 4) throw new InvalidDataException("parallel.invalid_limit"); }
+    public const int MaximumSupported = 8;
+    public const int HighLoadFrom = 5;
+    public void Validate() { if (Maximum is < 1 or > MaximumSupported) throw new InvalidDataException("parallel.invalid_limit"); }
 }
 public sealed record DailyParallelJob(string Id, string Account, string Name, string Preferences, bool CloseGame)
 {

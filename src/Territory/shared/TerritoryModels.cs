@@ -14,7 +14,7 @@ namespace BD2Territory
   public bool Logging{get;set;}=true;public bool Mining{get;set;}=true;public bool Farming{get;set;}=true;
   // Zero preserves the original policy: wait for each tree's final growth stage.
   public int MinimumTreeStage{get;set;}=0;
-  public bool UseNavMesh{get;set;}=false;
+  // Obsolete UseNavMesh fields in saved JSON are ignored; navigation is always A*.
   public bool DashRecovery{get;set;}=true;public bool UseVehicle{get;set;}=true;
   public bool FixedCrop{get;set;}=false;public int FixedSeedId{get;set;}=0;
   // Capacity protection is mandatory; ignore the obsolete saved opt-out.

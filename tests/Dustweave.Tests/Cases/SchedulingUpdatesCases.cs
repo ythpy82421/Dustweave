@@ -45,6 +45,9 @@ internal static class SchedulingUpdatesCases
         store.Save(takeover);
         Check("scheduled mode and takeover survive restart independently of manual batch preferences", new DailyScheduleStore(data).Read() is { TakeOverTools: true, Execution.Enabled: true, Execution.Maximum: 3, Execution.CloseGame: false });
         Reject("schedule rejects invalid parallel limits before takeover", () => (plan with { Execution = new(true, 0) }).Validate());
+        var eight=plan with {Execution=new(true,8)};eight.Validate();store.Save(eight);
+        Check("eight-slot schedule survives save and reload",new DailyScheduleStore(data).Read().Execution.Maximum==8);
+        Reject("schedule rejects a ninth concurrent sandbox", () => (plan with { Execution = new(true, 9) }).Validate());
         Reject("schedule rejects missing execution policy", () => (plan with { Execution = null! }).Validate());
         store.Save(plan);
         Check("schedule preserves fixed identities and order", store.Read().Accounts.SequenceEqual(plan.Accounts));

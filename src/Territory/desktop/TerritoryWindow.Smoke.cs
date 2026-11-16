@@ -27,7 +27,7 @@ public partial class TerritoryWindow {
   Check(TerritoryPreferences.Load(migrationRoot).PlantingBudget==1400,"用户重新设置1400后不再迁移");
   Check(TreeStageBox.SelectedValue is int initialStage&&initialStage==0,"默认仅砍完全成熟的树");
   Check(VehicleBox.IsChecked==true&&DashBox.IsChecked==true,"默认开启载具赶路与冲刺脱困");await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
-  Check(NavMeshBox.IsChecked==false,"默认不启用 NavMesh，使用 A* 寻路");await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+  Check(FindName("NavMeshBox")==null,"界面不再提供游戏原生寻路开关");
   await StartAsync();Check(!link.Enabled&&ErrorText.Visibility==Visibility.Visible,"无心跳不能开始");ShowError("");
   var s=new TerritorySnapshot{WorkPhase="Gathering",WorkRemaining=25,Ready=true,ProcessId=424242,CapturedUtcTicks=DateTime.UtcNow.Ticks,Scene="Fantasia Territory",Fields=100,EmptyFields=38,Trees=8,Ores=5,Mature=12,BatchSeedId=2,BatchPlanted=37,BatchTotal=37,CompletedBatches=3,Spent=100,GatherReplies=27,ReceivedItems=64,Crops=new[]{new CropStock{SeedId=2,Name="弯弯土豆",Required=5,Inventory=300,Growing=62,GrowthSeconds=60},new CropStock{SeedId=1,Name="黏糯小麦",Required=3,Inventory=200,Growing=0,GrowthSeconds=300},new CropStock{SeedId=4,Name="活力蘑菇",Required=2,Inventory=100,Growing=0,GrowthSeconds=900}}};
   async Task Feed(){s.CapturedUtcTicks=DateTime.UtcNow.Ticks;TestTransport.Publish(Path.Combine(root,"latest.json"),s);await RefreshAsync();}
@@ -54,8 +54,6 @@ public partial class TerritoryWindow {
   VehicleBox.IsChecked=false;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);DashBox.IsChecked=false;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));Check(command!=null&&!command.UseVehicle&&!command.DashRecovery,"运行时关闭移动辅助同步到组件");
   var saved=TerritoryJson.Read<TerritorySettings>(Path.Combine(root,"settings.json"));Check(saved!=null&&!saved.UseVehicle&&!saved.DashRecovery,"移动辅助偏好持久保存");VehicleBox.IsChecked=true;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);DashBox.IsChecked=true;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
   command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));Check(command!=null&&command.UseVehicle&&command.DashRecovery,"运行时重新开启移动辅助");
-  NavMeshBox.IsChecked=true;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));saved=TerritoryJson.Read<TerritorySettings>(Path.Combine(root,"settings.json"));Check(command?.UseNavMesh==true&&saved?.UseNavMesh==true,"显式启用 NavMesh 同步并持久保存");
-  NavMeshBox.IsChecked=false;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));saved=TerritoryJson.Read<TerritorySettings>(Path.Combine(root,"settings.json"));Check(command?.UseNavMesh==false&&saved?.UseNavMesh==false&&link.Enabled,"运行中关闭 NavMesh 不停止自动化");
   s.OwnerId="previous-run";s.Error="old error";await Feed();Check(link.Enabled,"旧会话错误不停止当前任务");s.OwnerId=link.OwnerId;s.Error="播种货币不足";await Feed();Check(!link.Enabled&&ErrorText.Text==s.Error,"当前会话错误明确暂停");
   s.Error="";await Feed();ShowError("");await StartAsync();await StopAsync();command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));Check(command?.Enabled==false&&command.UntilUtcTicks==0,"暂停立即撤销租约");
   s.CapturedUtcTicks=DateTime.UtcNow.AddSeconds(-20).Ticks;TestTransport.Publish(Path.Combine(root,"latest.json"),s);await RefreshAsync();Check(!StartButton.IsEnabled,"过期心跳不能开始");
@@ -113,8 +111,12 @@ public partial class TerritoryWindow {
   LanguageBox.SelectedIndex=0;await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
   Width=720;Height=610;UpdateLayout();Check(StartButton.IsVisible&&StopButton.IsVisible&&ConnectButton.IsVisible,"最小窗口保留操作栏");
   await StartAsync();Close();await shutdownTask;command=TerritoryJson.Read<TerritoryControl>(Path.Combine(root,"control.json"));Check(command?.Enabled==false,"关闭窗口停止控制租约");
-  var restored=new TerritoryWindow(root);Check(restored.TreeStageBox.SelectedValue is int restoredStage&&restoredStage==2,"重新打开保留砍树下限");Check(restored.PlantingModeBox.SelectedIndex==1&&restored.FixedSeedBox.SelectedValue is int restoredSeed&&restoredSeed==4,"重新打开保留固定作物");await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);Check(restored.NavMeshBox.IsChecked==false,"重新打开仍默认 A*");await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.NavMeshBox.IsChecked=true;await restored.controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.Close();await restored.shutdownTask;
-  restored=new TerritoryWindow(root);Check(restored.NavMeshBox.IsChecked==true,"重新打开保留主动选择的 NavMesh");await controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.NavMeshBox.IsChecked=false;await restored.controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.Close();await restored.shutdownTask;
+  var legacyPath=Path.Combine(root,"settings.json");
+  var legacySettings=File.ReadAllText(legacyPath);File.WriteAllText(legacyPath,legacySettings.Insert(legacySettings.IndexOf('{')+1,"\"UseNavMesh\":true,"));
+  var restored=new TerritoryWindow(root);Check(restored.TreeStageBox.SelectedValue is int restoredStage&&restoredStage==2,"重新打开保留砍树下限");Check(restored.PlantingModeBox.SelectedIndex==1&&restored.FixedSeedBox.SelectedValue is int restoredSeed&&restoredSeed==4,"重新打开保留固定作物");
+  Check(restored.FindName("NavMeshBox")==null,"旧版原生寻路偏好不恢复已移除入口");
+  await restored.controlQueue;await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);restored.Close();await restored.shutdownTask;
+  Check(!File.ReadAllText(Path.Combine(root,"control.json")).Contains("UseNavMesh"),"旧版设置不再发布原生寻路指令");
   File.WriteAllText(Path.Combine(output,"results.json"),JsonSerializer.Serialize(new{status="pass",assertions=checks,isolatedRoot=root}));
  }
 }

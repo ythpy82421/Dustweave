@@ -207,6 +207,11 @@ foreach($flavor in $Flavors){
   Run $exe @(('--'+$mode),$check) ($flavor+'-'+$mode)
  }
  Pass (Join-Path $checks 'smoke/smoke.json')
+ if($validation.changed -match '^src/(Core/DailyParallel|Desktop/DailyParallelPanel)\.cs$'){
+  $check=Join-Path $checks 'smoke-parallel-capacity'
+  Run $exe @('--smoke',$check) ($flavor+'-smoke-parallel-capacity') 180 'parallel-capacity'
+  Pass (Join-Path $check 'smoke.json')
+ }
  if($validation.scope -eq 'PracticeStorage'){
   foreach($scope in @('bargain','support','launch-paths','localization','free-notice')){
    $check=Join-Path $checks ('smoke-'+$scope)
@@ -277,14 +282,14 @@ foreach($flavor in $Flavors){
    Pass (Join-Path $check 'smoke.json')
   }
  }
- if($validation.scope -in @('Saffron','Resources')){
+ if($validation.scope -in @('Saffron','Resources') -or $validation.changed -match '^src/Territory/(hook|shared|compatibility)/'){
   $territoryCheck=Join-Path $checks 'tools/territory';[IO.Directory]::CreateDirectory($territoryCheck)|Out-Null
   Run $exe @('--tool','territory','--check-client',$managed,(Join-Path $territoryCheck 'client.json')) ($flavor+'-territory-client')
   if((Get-Content -LiteralPath (Join-Path $territoryCheck 'client.json') -Raw|ConvertFrom-Json).Status -ne 'compatible'){throw 'Changed territory payload did not compile against the current game.'}
   Run $exe @('--smoke',(Join-Path $checks 'smoke-localization')) ($flavor+'-smoke-localization') 180 'localization'
   Pass (Join-Path $checks 'smoke-localization/smoke.json')
  }
- if($flavor -eq $Flavors[0] -and ($validation.scope -in @('Navigation','Rewards','UiReadiness','Observation','Saffron','Resources') -or ($validation.scope -eq 'Weekly' -and $validation.changed -match '^src/Connection/'))){
+ if($flavor -eq $Flavors[0] -and ($validation.scope -in @('Navigation','Rewards','UiReadiness','Observation','Saffron','Resources') -or ($validation.scope -in @('Weekly','PracticeRecovery') -and $validation.changed -match '^src/Connection/'))){
   Run $exe @('--utility','live','prepare',$managed,(Join-Path $checks 'live-client')) 'live-client'
   if($validation.scope -in @('Rewards','Observation','Saffron','Resources')){
    Run $exe @('--utility','live','taps-all',$managed,(Join-Path $root 'assets/specs'),(Join-Path $checks 'evidence')) 'evidence-configs'

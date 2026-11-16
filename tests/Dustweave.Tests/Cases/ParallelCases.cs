@@ -6,6 +6,12 @@ static class ParallelCases
     public static async Task Run(string output,List<string> cases)
     {
         void Check(bool value,string name){if(!value)throw new Exception(name);cases.Add(name);}
+        Check(new DailyParallelOptions().Maximum==2,"expanded capacity preserves the existing default");
+        foreach(int maximum in Enumerable.Range(1,8))new DailyParallelOptions(true,maximum).Validate();
+        foreach(int maximum in new[]{0,9,int.MaxValue}){
+            bool invalid=false;try{new DailyParallelOptions(true,maximum).Validate();}catch(InvalidDataException){invalid=true;}
+            Check(invalid,"parallel rejects out-of-range capacity "+maximum);
+        }
         var failedQueue = new QueueView("paused", "queue startup failed", "record", []);
         Check(DailyParallelStatus.PauseDetail(failedQueue, false) == failedQueue.Message,
             "queue-initiated parallel pause retains its actual failure reason");
@@ -64,7 +70,7 @@ static class ParallelCases
         session.Control("","stop");await Pump();
         bool rejected=false;try{await session.StartAsync([accounts[0],accounts[0]],new(true,2),_=>new());}catch(InvalidDataException){rejected=true;}
         Check(rejected,"duplicate identities rejected before any sandbox launch");
-        rejected=false;try{new DailyParallelOptions(true,5).Validate();}catch(InvalidDataException){rejected=true;}Check(rejected,"parallel capacity has a bounded range");
+        rejected=false;try{new DailyParallelOptions(true,9).Validate();}catch(InvalidDataException){rejected=true;}Check(rejected,"parallel capacity has a bounded range");
         await session.StartAsync([accounts[0]],new(true,1),_=>new());await Pump();
         var running=session.Current!.Items[0];runtime.Freeze=true;clock=clock.AddSeconds(25);await session.TickAsync();
         Check(session.Current.Items[0].State=="stopping"&&session.Occupied,"stale heartbeat from live worker quarantines capacity and requests stop");
@@ -116,6 +122,22 @@ static class ParallelCases
         clock=clock.AddHours(2);await expiring.TickAsync();
         Check(expiring.Current==null&&!expiring.HasWork,"finished batch expires at the recorded game reset without launching work");
         Check(new DailyParallelSession(progressRoot,runtime,()=>clock).Current==null,"expired overview remains dismissed on restart");
+        var largeRuntime=new Fake(()=>clock);string largeRoot=Path.Combine(output,"parallel-eight");
+        var large=new DailyParallelSession(largeRoot,largeRuntime,()=>clock);
+        var nine=Enumerable.Range(1,9).Select(i=>new DailyAccount(i,"Account "+i,i.ToString("x64"),"",true,false,"")).ToArray();
+        await large.StartAsync(nine,new(true,8),_=>new());
+        async Task LargePump(){await large.TickAsync();await Task.Delay(30);await large.TickAsync();}
+        await LargePump();
+        Check(largeRuntime.Started.Count==8&&large.Current!.Items[^1].State=="waiting","eight workers launch and the ninth remains queued");
+        large.Control(nine[4].AccountKey,"pause");await LargePump();
+        Check(large.Current!.Items[4].State=="paused"&&largeRuntime.Started.Count==8,"fifth paused sandbox still occupies capacity");
+        large.Control(nine[4].AccountKey,"resume");await LargePump();
+        Check(large.Current.Items[4].State=="running"&&largeRuntime.Started.Count==8,"high-load worker resumes without duplicate launch");
+        largeRuntime.Set(large.Current.Items[7].Job,"completed");await LargePump();
+        Check(largeRuntime.Started.Count==9&&large.Current.Items[^1].State=="running"&&large.Current.Items.Count(i=>DailyParallelSession.Occupies(i.State))==8,
+            "ninth worker fills an eighth-slot completion without exceeding the limit");
+        Check(new DailyParallelSession(largeRoot,largeRuntime,()=>clock).Current!.Options.Maximum==8,"eight-slot policy survives a host restart");
+        large.Control("","stop");await LargePump();Check(!large.HasWork,"all eight workers retain the normal stop lifecycle");
     }
     private sealed class Fake(Func<DateTimeOffset> now):IDailyParallelRuntime
     {

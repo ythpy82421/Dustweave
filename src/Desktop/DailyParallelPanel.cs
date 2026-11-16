@@ -1,11 +1,54 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 namespace Dustweave.Desktop;
+
+// Manual and scheduled execution share the same numeric values and visual hint.
+// Warnings explain load; they do not introduce another execution permission gate.
+internal static class DailyParallelCapacity
+{
+    internal static ComboBox Create(int selected = 2)
+    {
+        var box = new ComboBox { Width = 180, ItemsSource = Enumerable.Range(1, DailyParallelOptions.MaximumSupported).ToArray(), SelectedItem = selected };
+        DailyLanguage.Current.Bind(box, AutomationProperties.NameProperty, "parallel.maximum");
+        var text = new FrameworkElementFactory(typeof(TextBlock), "CapacityText");
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Ink");
+        var binding = new MultiBinding { Converter = new CapacityLabel() };
+        binding.Bindings.Add(new Binding());
+        binding.Bindings.Add(new Binding(nameof(DailyLanguage.Revision)) { Source = DailyLanguage.Current });
+        text.SetBinding(TextBlock.TextProperty, binding);
+        var template = new DataTemplate { VisualTree = text };
+        for (int count = DailyParallelOptions.HighLoadFrom; count <= DailyParallelOptions.MaximumSupported; count++)
+        {
+            var trigger = new DataTrigger { Binding = new Binding(), Value = count };
+            trigger.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("Warning"), "CapacityText"));
+            trigger.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold, "CapacityText"));
+            template.Triggers.Add(trigger);
+        }
+        box.ItemTemplate = template;
+        return box;
+    }
+    internal static TextBlock Warning()
+    {
+        var text = new TextBlock { Name = "ParallelCapacityWarning", FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 12) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Error");
+        DailyLanguage.Current.Text(text, "parallel.capacity_warning");
+        return text;
+    }
+    private sealed class CapacityLabel : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+            => values[0] is int count ? count >= DailyParallelOptions.HighLoadFrom
+                ? DailyLanguage.Current.Get("parallel.capacity_high", count) : count.ToString(culture) : "";
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+}
 
 public sealed class DailyParallelPanel : ScrollViewer
 {
@@ -15,6 +58,7 @@ public sealed class DailyParallelPanel : ScrollViewer
     private readonly TextBlock notice = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new(0, 0, 0, 12) };
     public void Feedback(string message) { notice.Text = L.Describe(message); notice.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible; }
     private readonly TextBlock summary = new() { FontSize = 20, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock capacityWarning = DailyParallelCapacity.Warning();
     private readonly Button pause, resume, stop, back;
     private DailyParallelRun? displayed;
     private Window? detailsWindow;
@@ -28,7 +72,7 @@ public sealed class DailyParallelPanel : ScrollViewer
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto; HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         var layout = new StackPanel { Margin = new(0, 0, 8, 0) };
         var header = new Grid(); header.ColumnDefinitions.Add(new()); header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        var introduction = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; introduction.Children.Add(summary);
+        var introduction = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; introduction.Children.Add(summary); introduction.Children.Add(capacityWarning);
         header.Children.Add(introduction);
         back = Button("parallel.back", () => { if (back?.IsEnabled == true) BackRequested?.Invoke(); });
         back.Style = (Style)Application.Current.FindResource("PrimaryButton"); back.Margin = new(18, 0, 0, 0); back.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(back, 1); header.Children.Add(back);
@@ -72,6 +116,7 @@ public sealed class DailyParallelPanel : ScrollViewer
         var items = run?.Items ?? [];
         int finished = items.Count(x => x.State is "completed" or "partial" or "failed" or "stopped" or "interrupted");
         L.Text(summary, sequential ? "work.sequential_summary" : "parallel.summary", finished, items.Count, run?.Options.Maximum ?? 2);
+        capacityWarning.Visibility = !sequential && run?.Options.Maximum >= DailyParallelOptions.HighLoadFrom && items.Count >= DailyParallelOptions.HighLoadFrom ? Visibility.Visible : Visibility.Collapsed;
         pause.IsEnabled = items.Any(x => x.State is "waiting" or "starting" or "connecting" or "running");
         resume.IsEnabled = items.Any(x => x.State is "paused" or "held");
         stop.IsEnabled = items.Any(x => DailyParallelSession.Occupies(x.State) || x.State is "waiting" or "held");

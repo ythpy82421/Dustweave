@@ -8,7 +8,7 @@ static class TerritoryNavigationCases
     {
         // Run the production planner and movement adapter. Only native world queries
         // and movement are replaced by a deterministic world; no game is connected.
-        var paths = new[] { "hook/RuntimeLocalNavigation.cs", "shared/LocalRoute.cs",
+        var paths = new[] { "hook/RuntimeLocalNavigation.cs", "hook/RuntimeRouting.cs", "shared/LocalRoute.cs",
             "shared/LocalNavigationCache.cs", "shared/RouteGeometry.cs", "shared/TraversalRules.cs", "shared/JumpTrajectory.cs" };
         var sources = paths.Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(
             Path.Combine(TestPaths.SourceRoot, "src/Territory", p)), path: p)).Append(CSharpSyntaxTree.ParseText(Fixture));
@@ -107,6 +107,12 @@ namespace BD2Territory.Runtime {
   private bool GatherStandReached(Component c,Vector3 p,bool end,bool detected)=>CanGatherAt(c,p);
   private IEnumerable<LifeGatheringObject> Detected(int kind)=>new LifeGatheringObject[0]; private int Kind(LifeGatheringObject c)=>1;
   private void StopMove(){arrivals++;ClearLocalMotion();move.StopMove();}
+  private void StopMotion(){ClearLocalMotion();move.StopMove();}
+  private bool jumping; private int jumpTicks,dashTicks;
+  private class Travel { public bool Dashing; } private Travel travel=new Travel();
+  private void StopEscape(){travel.Dashing=false;}
+  private void ContinueJump(TerritorySnapshot s,long now,TerritoryControl c){jumpTicks++;}
+  private void ContinueEscape(TerritorySnapshot s,long now,TerritoryControl c){dashTicks++;travel.Dashing=false;ResumeRouteAfterDash(s,now,c);}
   private bool TryEscape(TerritorySnapshot s,long now,TerritoryControl c,Collider hit)=>false;
   private Vector3? attemptedJumpGoal;
   private bool TryJumpRecovery(TerritorySnapshot s,long now,TerritoryControl c,Vector3 goal){attemptedJumpGoal=goal;return false;}
@@ -118,11 +124,15 @@ namespace BD2Territory.Runtime {
   {player.transform.position=Vector(plan.Landing);localJumps.Remove(localIndex);localIndex++;plannedJumpsExecuted++;localMotion.Begin(now,Point(player.transform.position));}
   private void UpdateVehicle(long now,TerritoryControl c,double remaining){}
   private TerritorySnapshot snapshot=new TerritorySnapshot(); private long time=100000000;
-  private void Start(Vector3 target){walkTarget=new LifeFarmFieldObject();walkTarget.transform.position=target;if(!BeginLocalRoute(walkTarget,snapshot,time,"fixture"))throw new Exception("fixture route start failed");}
-  private void Tick(){ContinueLocal(snapshot,time,new TerritoryControl());time+=TimeSpan.TicksPerMillisecond*100;}
+  private void Start(Vector3 target){walkTarget=new LifeFarmFieldObject();walkTarget.transform.position=target;StartRoute(walkTarget,target,snapshot,time,.7f);if(!localMoving)throw new Exception("fixture route start failed");}
+  private void Tick(){ContinueRoute(snapshot,time,new TerritoryControl());time+=TimeSpan.TicksPerMillisecond*100;}
   private void Follow(){for(int i=0;i<800&&localMoving;i++){int before=player.Starts;Tick();if(player.Starts>before){var dest=localRoute[localIndex];var next=player.transform.position+Vector3.ClampMagnitude(dest-player.transform.position,.16f);if(!Along(player.transform.position,next,clear))throw new Exception("movement crossed a physical wall");player.transform.position=floor(next);}}}
   public static string[] Exercise(){
    var checks=new List<string>();void Check(bool pass,string name){if(!pass)throw new Exception(name);checks.Add(name);}
+   var recovery=new RuntimeEngine();recovery.Start(new Vector3(4,0,0));recovery.ClearLocalMotion();recovery.Tick();
+   Check(recovery.localMoving&&recovery.localSearch!=null,"an interrupted route resumes with physical A* and no native path query");
+   recovery.travel.Dashing=true;recovery.Tick();Check(recovery.dashTicks==1&&recovery.localMoving,"dash completion replans the original target using A*");
+   recovery.jumping=true;recovery.Tick();Check(recovery.jumpTicks==1,"in-flight jumps finish before route replanning");
    var arc=JumpTrajectory.Samples(0,3,15,1,1.0/60).ToArray();
    Check(arc.Max(p=>p.Y)>.75&&arc.Max(p=>p.Y)<.86&&arc.Last().Y<0,"native jump arc uses discrete gravity and returns below its starting floor");
    Check(arc.Last().X>1.5&&JumpTrajectory.Samples(0,3,15,.6,1.0/60).Last().X<arc.Last().X,"jump prediction includes horizontal acceleration and actual movement input");

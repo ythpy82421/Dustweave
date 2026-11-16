@@ -6247,15 +6247,25 @@
     "en-US": "Concurrent accounts",
     "zh-CN": "最多同时执行"
   },
+  "parallel.capacity_high": {
+    "zh-CN": "{0} · 高负载",
+    "zh-TW": "{0} · 高負載",
+    "en-US": "{0} · High load"
+  },
+  "parallel.capacity_warning": {
+    "zh-CN": "5–8 个沙盒并行的稳定性尚未验证；出现卡顿或中断时，请降至 4 个以内。",
+    "zh-TW": "同時執行 5–8 個沙盒的穩定性尚未驗證；出現卡頓或中斷時，請降至 4 個以內。",
+    "en-US": "Stability with 5–8 sandboxes is unverified. If lag or interruptions occur, reduce to 4 or fewer."
+  },
   "parallel.close_game": {
     "zh-TW": "完成後關閉本次啟動的遊戲",
     "en-US": "Close games started by this run on completion",
     "zh-CN": "完成后关闭本次启动的游戏"
   },
   "parallel.setup_help": {
-    "zh-TW": "首次使用需安裝官方 Sandboxie-Plus，無需手動設定。預設同時執行 2 個帳號；同時執行 3–4 個的穩定性尚未確認。暫停某個帳號會保留它的進度，其他帳號繼續。遊戲維護期間請勿開始。",
-    "en-US": "Install official Sandboxie-Plus once; no manual setup is needed. Two accounts run at the same time by default; stability with 3–4 is not yet confirmed. Pausing one account keeps its progress while the others continue. Do not start during game maintenance.",
-    "zh-CN": "首次使用需安装官方 Sandboxie-Plus，无需手动配置。默认同时运行 2 个账号；同时运行 3–4 个的稳定性尚未确认。暂停某个账号会保留它的进度，其他账号继续。游戏维护期间请勿开始。"
+    "zh-TW": "首次使用需安裝官方 Sandboxie-Plus，無需手動設定。暫停某個帳號會保留它的進度，其他帳號繼續。遊戲維護期間請勿開始。",
+    "en-US": "Install official Sandboxie-Plus once; no manual setup is needed. Pausing one account keeps its progress while the others continue. Do not start during game maintenance.",
+    "zh-CN": "首次使用需安装官方 Sandboxie-Plus，无需手动配置。暂停某个账号会保留它的进度，其他账号继续。游戏维护期间请勿开始。"
   },
   "parallel.overview_help": {
     "en-US": "This view follows the current batch. Once it ends, return to tasks to switch accounts, review progress and choose what to run.",
@@ -6363,9 +6373,9 @@
     "zh-CN": "所选账号无效或重复，请刷新账号列表。"
   },
   "parallel.invalid_limit": {
-    "zh-TW": "同時執行數量須為 1–4。",
-    "en-US": "Concurrent accounts must be between 1 and 4.",
-    "zh-CN": "同时执行数量须为 1–4。"
+    "zh-TW": "同時執行數量須為 1–8。",
+    "en-US": "Concurrent accounts must be between 1 and 8.",
+    "zh-CN": "同时执行数量须为 1–8。"
   },
   "parallel.invalid_job": {
     "zh-TW": "帳號執行要求不完整，未開始任務。",

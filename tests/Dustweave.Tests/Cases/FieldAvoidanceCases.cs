@@ -50,6 +50,33 @@ static class FieldAvoidanceCases
             "native multi-corner route is continuous when all static gate volumes are clear");
         var blockedBend=FieldAvoidancePlanner.Plan(P(0,0),P(10,10),[new(){Center=P(3,4),Radius=1}],BentPath,_=>null);
         Check(!blockedBend.Found&&!blockedBend.Direct,"direct walking never skips an actual gate on a bent path");
+        // A rotated doorway's world AABB must not become an even larger circle:
+        // that circle blocks a parallel corridor which the true box never meets.
+        var doorway=new FieldExclusion{Center=P(0,0),HalfWidth=.875,HalfDepth=.875,Angle=Math.PI/4,Radius=.34};
+        var corridor=FieldAvoidancePlanner.Plan(P(-4,-1.8),P(4,-1.8),[doorway],Line,_=>null);
+        Check(corridor.Found&&corridor.Direct&&corridor.Queries==1,"rotated gate preserves the adjacent narrow corridor");
+        Check(!FieldAvoidancePlanner.Plan(P(-4,-1.8),P(4,-1.8),[new(){Center=P(0,0),Radius=2.09}],Line,_=>null).Found,
+            "legacy circumscribed gate circle reproduces false unreachable corridor");
+        for(int i=0;i<100;i++)
+        {
+            double angle=random.NextDouble()*Math.PI*2,width=.4+random.NextDouble()*2,depth=.4+random.NextDouble()*3;
+            var box=new FieldExclusion{Center=P(3,-2),HalfWidth=width,HalfDepth=depth,Angle=angle,Radius=.34};
+            FieldPoint At(double x,double z)=>box.Center+P(x*Math.Cos(angle)-z*Math.Sin(angle),x*Math.Sin(angle)+z*Math.Cos(angle));
+            Check(!FieldAvoidancePlanner.Clear([At(-width-2,0),At(width+2,0)],[box]),"gate crossing blocked at arbitrary rotation "+i);
+            Check(FieldAvoidancePlanner.Clear([At(-width-2,depth+.35),At(width+2,depth+.35)],[box]),"gate margin preserves clear parallel walk "+i);
+            Check(!FieldAvoidancePlanner.Clear([At(-width-2,depth+.33),At(width+2,depth+.33)],[box]),"character clearance blocks grazing gate contact "+i);
+            Check(FieldAvoidancePlanner.Clear([At(width+.2,0),At(width+2,0)],[box]),"arrival margin allows outward escape "+i);
+            Check(!FieldAvoidancePlanner.Clear([At(width+.2,0),At(-width-2,0)],[box]),"arrival margin never allows crossing through gate "+i);
+            Check(!FieldAvoidancePlanner.Plan(At(-width-2,0),At(0,0),[box],Line,Ground).Found,"gate endpoint rejected "+i);
+            var around=FieldAvoidancePlanner.Plan(At(-width-2,0),At(width+2,0),[box],Line,Ground);
+            Check(around.Found&&!around.Direct&&around.Queries<=256&&FieldAvoidancePlanner.Clear(around.Points,[box]),"gate detour resolves without crossing trigger "+i);
+        }
+        var rect=new FieldExclusion{Center=P(0,0),HalfWidth=1,HalfDepth=1,Radius=.3};
+        Check(!FieldAvoidancePlanner.Clear([P(2,0),P(0,0),P(2,2)],[rect]),"bent native path cannot tunnel into gate");
+        Check(!FieldAvoidancePlanner.Clear([P(1.1,0),P(2,0),P(1.1,0)],[rect]),"escaped route cannot reenter gate");
+        Check(!FieldAvoidancePlanner.Clear([P(1.1,0),P(1.2,0)],[rect]),"route cannot finish inside arrival margin");
+        Check(!FieldAvoidancePlanner.Plan(P(-4,0),P(4,0),[new(){Center=P(0,0),Radius=.3,HalfWidth=1,HalfDepth=0}],Line,Ground).Found,
+            "malformed rectangle does not silently become a smaller circle");
         // Two local hazards on opposite sides of a long wall. Euclidean A*
         // repeatedly expands the wrong side; native distances include the gap.
         FieldPoint[] WallRoute(FieldPoint a,FieldPoint b)=>a.X<5!=b.X<5

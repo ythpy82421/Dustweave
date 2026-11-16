@@ -56,7 +56,7 @@ public static class ContractGenerator
   Api("Gather.FinalStage","LifeGatheringObject","ὥὣὥὦὯὫὨὣὬὣὭ");Api("Gather.CanGather","LifeGatheringObject","CanGatheringState",0);
   Api("Farm.Crop","LifeFarmFieldObject","ὠὣὪὪὫὨὭὯὪὭὣ");
   Api("Player.NavAgent","MoveController","ὦὣὠὨὣὨὡὯὪὢὦ");
-  Api("Player.StartMove","PlayerController","SetMoveStart",0);Api("Player.SetMoveNav","PlayerMoveController","SetMoveNav",3);
+  Api("Player.StartMove","PlayerController","SetMoveStart",0);
   Api("Quest.Pause","QuestNavigationManager","PauseNav",0);
   foreach(var pair in new[]{("Dash.Can","CanDashAction"),("Dash.Play","PlayDashAction"),("Dash.Stop","StopDashAction"),("Dash.Active","IsInDashAction"),("Dash.FieldAction","IsInActionWithFieldItem")})Api(pair.Item1,"FieldActionManager",pair.Item2,0);
   Api("Dash.Data","FieldActionManager","ὠὢὮὨὩὭὭὧὫὭὯ");Api("Dash.Ready","ὡὩὢὭὯὪὤὯὡὥὥ","ὩὡὣὭὪὪὫὧὥὡὤ",0);

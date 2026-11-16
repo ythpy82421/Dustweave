@@ -7,6 +7,88 @@ namespace Dustweave.Desktop;
 
 public partial class MainWindow
 {
+    private async Task CheckParallelCapacityForSmoke()
+    {
+        int calls=((DemoEnvironment)sessions).Calls.Count,checks=0;
+        var original=parallelOptions;
+        void Check(bool value,string message){if(!value)throw new Exception(message);checks++;}
+        static IEnumerable<T> Children<T>(DependencyObject node) where T:DependencyObject
+        {
+            for(int i=0;i<VisualTreeHelper.GetChildrenCount(node);i++){
+                var child=VisualTreeHelper.GetChild(node,i);if(child is T found)yield return found;
+                foreach(var nested in Children<T>(child))yield return nested;
+            }
+        }
+        void CheckSelector(ComboBox selector)
+        {
+            Check(selector.Items.Cast<int>().SequenceEqual(Enumerable.Range(1,8)),"Concurrency choices are not 1–8");
+            for(int n=1;n<=8;n++){
+                selector.SelectedItem=n;selector.UpdateLayout();
+                var label=Children<TextBlock>(selector).Single();
+                Check(label.Text==(n>=5?L.Get("parallel.capacity_high",n):n.ToString()),"Selected concurrency label is incorrect");
+                Check(ReferenceEquals(label.Foreground,FindResource(n>=5?"Warning":"Ink")),"Selected concurrency loses its theme-aware color");
+                Check(label.ActualWidth<=selector.ActualWidth,"Concurrency label is clipped");
+            }
+        }
+        var sampleAccounts=Enumerable.Range(1,8).Select(i=>new DailyAccount(i,"Account "+i,i.ToString("x64"),"",true,false,"")).ToArray();
+        var items=sampleAccounts.Select(a=>new DailyParallelItem(a,new DailyParallelJob(Guid.NewGuid().ToString("N"),a.AccountKey,a.Name,"{}",true),"waiting","",null)).ToArray();
+        try{
+            Width=920;Height=650;
+            foreach(int language in new[]{0,1,2})foreach(int appearance in new[]{1,2}){
+                LanguageSelector.SelectedIndex=language;ThemeSelector.SelectedIndex=appearance;
+                parallelOptions=new();
+                Exception? failure=null;
+                var timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(160)};
+                timer.Tick+=async(_,_)=>{
+                    timer.Stop();var dialog=Application.Current.Windows.OfType<Window>().First(w=>w.Owner==this);
+                    try{
+                        dialog.UpdateLayout();var selector=Children<ComboBox>(dialog).Single();
+                        Check((int)selector.SelectedItem==2,"Default concurrency changed");
+                        var enable=Children<CheckBox>(dialog).Single();enable.IsChecked=true;dialog.UpdateLayout();
+                        CheckSelector(selector);
+                        var warning=Children<TextBlock>(dialog).Single(t=>t.Name=="ParallelCapacityWarning");
+                        Check(warning.IsVisible&&warning.Text==L.Get("parallel.capacity_warning")&&ReferenceEquals(warning.Foreground,FindResource("Error")),"Manual setup lacks a localized red stability warning");
+                        Capture("capacity-settings-"+L.Code+"-"+appearance,dialog);
+                        selector.IsDropDownOpen=true;
+                        await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);dialog.UpdateLayout();
+                        for(int i=0;i<8;i++){
+                            var item=(ComboBoxItem)selector.ItemContainerGenerator.ContainerFromIndex(i);
+                            var label=Children<TextBlock>(item).Single();
+                            Check(label.Text==(i>=4?L.Get("parallel.capacity_high",i+1):(i+1).ToString())&&ReferenceEquals(label.Foreground,FindResource(i>=4?"Warning":"Ink")),"Drop-down option lost its load label or color");
+                        }
+                        var popup=(System.Windows.Controls.Primitives.Popup)selector.Template.FindName("PART_Popup",selector);
+                        Capture("capacity-options-"+L.Code+"-"+appearance,(FrameworkElement)popup.Child);
+                        selector.IsDropDownOpen=false;
+                        Children<Button>(dialog).Single(b=>b.Content as string==L.Get("parallel.save")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(parallelOptions is {Enabled:true,Maximum:8}&&DailyJson.TryRead<DailyParallelOptions>(Path.Combine(root,"parallel-options.json"))?.Maximum==8,"Manual capacity eight was not persisted");
+                    }catch(Exception e){failure=e;dialog.Close();}
+                };
+                timer.Start();ExecutionMode_Click(this,new RoutedEventArgs());timer.Stop();if(failure!=null)System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+                WorkspaceTabs.SelectedItem=ScheduleTab;schedulePanel.SetAccounts(sampleAccounts);
+                var plan=new DailySchedulePlan {Accounts=sampleAccounts.Take(2).Select(a=>a.AccountKey).ToArray(),Execution=new(true,8)};
+                schedulePanel.Show(plan,null);schedulePanel.ScrollToBottom();
+                await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);UpdateLayout();
+                var scheduled=Children<ComboBox>(schedulePanel).Single(c=>c.Items.Count==8&&c.Items[0] is int);CheckSelector(scheduled);
+                Check(Children<TextBlock>(schedulePanel).Any(t=>t.Name=="ParallelCapacityWarning"&&t.IsVisible&&t.Text==L.Get("parallel.capacity_warning")),"Scheduled setup lacks the same warning");
+                DailySchedulePlan? saved=null;void Save(DailySchedulePlan value)=>saved=value;
+                schedulePanel.SaveRequested+=Save;Children<Button>(schedulePanel).Single(b=>b.Content as string==L.Get("schedule.save")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));schedulePanel.SaveRequested-=Save;
+                Check(saved?.Execution.Maximum==8,"Schedule lost eight-slot selection");
+                Capture("capacity-schedule-"+L.Code+"-"+appearance);
+                schedulePanel.Show(plan with {Execution=new(false,8)},null);UpdateLayout();
+                Check(!Children<TextBlock>(schedulePanel).Any(t=>t.Name=="ParallelCapacityWarning"&&t.IsVisible),"Sequential scheduling shows an irrelevant warning");
+                WorkspaceTabs.SelectedItem=RunTab;RunTab.Content=parallelPanel;
+                var run=new DailyParallelRun(Guid.NewGuid().ToString("N"),new(true,8),DateTimeOffset.UtcNow,items);
+                parallelPanel.Show(run);parallelPanel.ScrollToTop();UpdateLayout();
+                Check(Children<TextBlock>(parallelPanel).Any(t=>t.Name=="ParallelCapacityWarning"&&t.IsVisible),"High-load overview hides the stability warning");
+                Capture("capacity-overview-"+L.Code+"-"+appearance);
+                parallelPanel.Show(run with {Options=new(true,4)});UpdateLayout();
+                Check(!Children<TextBlock>(parallelPanel).Any(t=>t.Name=="ParallelCapacityWarning"&&t.IsVisible),"Normal-capacity overview shows high-load warning");
+            }
+            Check(((DemoEnvironment)sessions).Calls.Count==calls,"Capacity checks touched game/account services");
+            DailyJson.Write(Path.Combine(smoke!,"parallel-capacity-ui.json"),new{status="passed",checks,realGameTouched=false});
+        }finally{parallelOptions=original;RunTab.Content=dailyPanel;LanguageSelector.SelectedIndex=0;ThemeSelector.SelectedIndex=1;}
+    }
+
     private async Task CheckTaskNavigationForSmoke()
     {
         var fixture = (DemoEnvironment)sessions;

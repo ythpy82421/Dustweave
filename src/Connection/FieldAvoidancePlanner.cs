@@ -20,6 +20,10 @@ namespace BD2Daily.Live {
   public int Id;
   public FieldPoint Center;
   public double Radius;
+  // Optional yaw-oriented gate rectangle. Radius is the character clearance;
+  // circular monster exclusions retain the original three-dimensional rule.
+  public double HalfWidth,HalfDepth,Angle;
+  public bool Box {get{return HalfWidth>0&&HalfDepth>0;}}
  }
  public sealed class FieldAvoidancePlan {
   public FieldPoint[] Points=new FieldPoint[0];
@@ -37,13 +41,43 @@ namespace BD2Daily.Live {
  }
  public static class FieldAvoidancePlanner {
   static double Clamp(double x,double a,double b){return Math.Max(a,Math.Min(b,x));}
+  static bool Finite(double x){return !double.IsNaN(x)&&!double.IsInfinity(x);}
+  static bool Valid(FieldExclusion h){return h!=null&&h.Center.Finite&&Finite(h.Radius)&&h.Radius>0
+   &&Finite(h.HalfWidth)&&Finite(h.HalfDepth)&&Finite(h.Angle)
+   &&(h.HalfWidth==0&&h.HalfDepth==0||h.Box);}
+  static FieldPoint Local(FieldExclusion h,FieldPoint p){var d=p-h.Center;double c=Math.Cos(h.Angle),s=Math.Sin(h.Angle);return new FieldPoint(d.X*c+d.Z*s,d.Y,-d.X*s+d.Z*c);}
+  static FieldPoint World(FieldExclusion h,double x,double z){double c=Math.Cos(h.Angle),s=Math.Sin(h.Angle);return h.Center+new FieldPoint(x*c-z*s,0,x*s+z*c);}
+  public static bool Contains(FieldExclusion h,FieldPoint p){
+   if(!h.Box)return FieldPoint.Distance(p,h.Center)<h.Radius-1e-6;
+   var q=Local(h,p);return Math.Abs(q.X)<h.HalfWidth+h.Radius-1e-6&&Math.Abs(q.Z)<h.HalfDepth+h.Radius-1e-6;
+  }
+  static bool Slab(double p,double delta,double half,ref double from,ref double to){
+   if(Math.Abs(delta)<1e-12)return Math.Abs(p)<half;
+   double a=(-half-p)/delta,b=(half-p)/delta;from=Math.Max(from,Math.Min(a,b));to=Math.Min(to,Math.Max(a,b));return from<to;
+  }
+  static bool BoxClear(FieldPoint[] path,FieldExclusion h,bool escape){
+   double x=h.HalfWidth+h.Radius,z=h.HalfDepth+h.Radius;
+   for(int i=1;i<path.Length;i++){
+    var a=Local(h,path[i-1]);var b=Local(h,path[i]);var d=b-a;double from=0,to=1;
+    if(!Slab(a.X,d.X,x-1e-6,ref from,ref to)||!Slab(a.Z,d.Z,z-1e-6,ref from,ref to))continue;
+    double sx=Math.Abs(a.X)-x,sz=Math.Abs(a.Z)-z;
+    // A convex box permits escape along a nearest face, never through its
+    // centre to the far side. Check every native corner, not just endpoints.
+    bool outward=(sx>=sz-1e-8&&(a.X==0?Math.Abs(d.X):Math.Sign(a.X)*d.X)>1e-8)
+     ||(sz>=sx-1e-8&&(a.Z==0?Math.Abs(d.Z):Math.Sign(a.Z)*d.Z)>1e-8);
+    if(escape&&Contains(h,path[i-1])&&outward&&Math.Max(Math.Abs(b.X)-x,Math.Abs(b.Z)-z)>Math.Max(sx,sz)+1e-8)continue;
+    return false;
+   }
+   return !Contains(h,path[path.Length-1]);
+  }
   public static double SegmentDistance(FieldPoint a,FieldPoint b,FieldPoint point){
    var d=b-a;double n=d.Squared;return FieldPoint.Distance(point,a+d*(n<=1e-12?0:Clamp(FieldPoint.Dot(point-a,d)/n,0,1)));
   }
   public static bool Clear(FieldPoint[] path,IEnumerable<FieldExclusion> exclusions,bool escape=true){
    if(path==null||path.Length==0||path.Any(p=>!p.Finite))return false;
    foreach(var hazard in exclusions){
-    if(hazard==null||!hazard.Center.Finite||double.IsNaN(hazard.Radius)||double.IsInfinity(hazard.Radius)||hazard.Radius<=0)return false;
+    if(!Valid(hazard))return false;
+    if(hazard.Box){if(!BoxClear(path,hazard,escape))return false;continue;}
     double start=FieldPoint.Distance(path[0],hazard.Center);
     for(int i=1;i<path.Length;i++){
      if(SegmentDistance(path[i-1],path[i],hazard.Center)>=hazard.Radius-1e-6)continue;
@@ -74,8 +108,8 @@ namespace BD2Daily.Live {
     Func<FieldPoint,FieldPoint,FieldPoint[]> nativePath,Func<FieldPoint,FieldPoint?> project,int maxQueries=256){
    var answer=new FieldAvoidancePlan();
    if(!start.Finite||!goal.Finite||hazards==null||maxQueries<1){answer.Reason="invalid_input";return answer;}
-   if(hazards.Any(h=>h==null||!h.Center.Finite||h.Radius<=0||double.IsNaN(h.Radius)||double.IsInfinity(h.Radius))){answer.Reason="invalid_hazard";return answer;}
-   foreach(var h in hazards)if(FieldPoint.Distance(goal,h.Center)<h.Radius-1e-6){answer.Reason="goal_in_contact_zone";return answer;}
+   if(hazards.Any(h=>!Valid(h))){answer.Reason="invalid_hazard";return answer;}
+   foreach(var h in hazards)if(Contains(h,goal)){answer.Reason="goal_in_contact_zone";return answer;}
    var direct=nativePath(start,goal);answer.Queries++;
    if(direct==null||direct.Length==0||FieldPoint.Distance(direct[0],start)>.3||FieldPoint.Distance(direct[direct.Length-1],goal)>.3){answer.Reason="native_path_unavailable";return answer;}
    if(Clear(direct,hazards)){answer.Points=direct;answer.Length=Length(direct);answer.Direct=true;return answer;}
@@ -85,8 +119,15 @@ namespace BD2Daily.Live {
    foreach(var h in hazards.OrderBy(h=>Enumerable.Range(1,Math.Max(0,direct.Length-1)).Select(i=>SegmentDistance(direct[i-1],direct[i],h.Center)).DefaultIfEmpty(FieldPoint.Distance(start,h.Center)).Min()).Take(8)){
     double radius=(h.Radius+.12)/Math.Cos(Math.PI/sides);
     for(int i=0;i<sides;i++){
-     double a=2*Math.PI*i/sides;var p=project(new FieldPoint(h.Center.X+Math.Cos(a)*radius,h.Center.Y,h.Center.Z+Math.Sin(a)*radius));
-     if(!p.HasValue||!p.Value.Finite||nodes.Any(n=>FieldPoint.Distance(n,p.Value)<.08)||hazards.Any(x=>FieldPoint.Distance(p.Value,x.Center)<x.Radius-1e-6))continue;
+     double a=2*Math.PI*i/sides;FieldPoint desired;
+     if(h.Box){
+      // Two rings of corners/edge midpoints follow the actual doorway shape.
+      double margin=h.Radius+(i<8?.12:.45);int side=i%8;
+      double bx=side==0||side==4?0:side<4?1:-1,bz=side==2||side==6?0:side<2||side>6?1:-1;
+      desired=World(h,bx*(h.HalfWidth+margin),bz*(h.HalfDepth+margin));
+     }else desired=new FieldPoint(h.Center.X+Math.Cos(a)*radius,h.Center.Y,h.Center.Z+Math.Sin(a)*radius);
+     var p=project(desired);
+     if(!p.HasValue||!p.Value.Finite||nodes.Any(n=>FieldPoint.Distance(n,p.Value)<.08)||hazards.Any(x=>Contains(x,p.Value)))continue;
      nodes.Add(p.Value);
     }
    }

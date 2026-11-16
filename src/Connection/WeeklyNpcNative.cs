@@ -29,6 +29,7 @@ namespace BD2Daily.Live {
   [DataMember] public int[] NavigationCollected=new int[0],NavigationStale=new int[0],NavigationRemoved=new int[0];
   [DataMember] public string NavigationRecovery="";
   [DataMember] public string NavigationMotion="",NavigationMotionReason="";
+  [DataMember] public FieldRoutePilot.State NavigationFailure;
   [DataMember] public string NavigationStopTrace="";
   [DataMember] public bool Navigating,BattleReady,BattlePlaying,BattleAuto;
   [DataMember] public float[] Position=new float[0];
@@ -132,6 +133,7 @@ namespace BD2Daily.Live {
     .Select(x=>new WeeklyNpcObject{Instance=x.GetInstanceID(),Id=x.ὪὬὣὧὥὨὦὯὨὮὬ,Quest=activeIds.Single(id=>OwnsCarry(x,Tables[id])),Near=x.ὩὤὨὮὥὦὫὭὫὭὨ,Ready=CarryReady(x),Available=x.gameObject.activeInHierarchy&&!action.CheckFieldItemBeforeInteract(x.ὪὬὣὧὥὨὦὯὨὮὬ),Distance=(x.ὩὬὧὢὧὬὠὡὦὥὧ-GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὪὨὯὢὫὮὨὩὮὡὬ.transform.position).sqrMagnitude}).ToArray();
    result.Navigating=objectNavigation!=null||Singleton<QuestNavigationManager>.ὪὫὢὨὯὭὦὪὦὨὣ.ὤὬὪὨὠὢὢὭὧὫὨ;
    var motion=FieldRoutePilot.Capture();result.NavigationMotion=motion.Status;result.NavigationMotionReason=motion.Reason;
+   result.NavigationFailure=result.NavigationRecovery.StartsWith("object_navigation_not_started:",StringComparison.Ordinal)?motion:null;
    var player=GameFieldManager.ὪὫὢὨὯὭὦὪὦὨὣ.ὪὨὯὢὫὮὨὩὮὡὬ;
    result.Position=player==null?new float[0]:new[]{player.transform.position.x,player.transform.position.y,player.transform.position.z};
    result.NavigationReady=player!=null&&player.ὭὦὫὤὮὧὦὡὨὤὢ.ὠὭὬὪὫὣὠὡὡὠὫ!=MoveController.ὯὣὠὮὤὡὤὯὢὩὯ.DontMove;
